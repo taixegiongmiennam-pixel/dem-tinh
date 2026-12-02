@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-2411e</title>
+<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-0212a</title>
 <meta name="description" content="Đếm cọng tinh trong cốc bằng camera, chạy ngay trên điện thoại">
 <meta name="theme-color" content="#16502e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -77,6 +77,7 @@ main{max-width:720px;margin:0 auto;padding:14px 16px 140px}
 .item .meta b{font-size:19px}
 .item .meta div{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item button{border:0;background:transparent;color:var(--bad);font-size:13px;padding:6px}
+.item button.nutXoa{min-width:56px;min-height:44px;border-radius:10px;font-weight:700;flex:none}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;margin-left:4px;background:#ffe0b2;color:#8a4b00}
 .tag.ok{background:#c8f0d4;color:#165c2e}
 #busy{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;text-align:center;padding:20px}
@@ -87,7 +88,7 @@ main{max-width:720px;margin:0 auto;padding:14px 16px 140px}
 </head>
 <body>
 <header>
-  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-2411e</small></h1>
+  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-0212a</small></h1>
   <button id="btnList" type="button" class="hidden">Danh sách</button>
   <button id="btnHistory" type="button">Lịch sử</button>
 </header>
@@ -352,12 +353,11 @@ async function loadModel(){
     if(typeof ort === 'undefined') throw new Error('chưa tải được thư viện – lần đầu mở app cần có mạng');
     ort.env.wasm.wasmPaths = CONFIG.ortCdn;
     ort.env.wasm.numThreads = (self.crossOriginIsolated && navigator.hardwareConcurrency > 1) ? Math.min(4, navigator.hardwareConcurrency) : 1;
-    const bufs = [];
-    for(let i = 0; i < CONFIG.modelParts; i++){
-      $('status').textContent = `Đang tải mô hình… ${i + 1}/${CONFIG.modelParts}`;
+    let xong = 0; $('status').textContent = `Đang tải mô hình… 0/${CONFIG.modelParts}`;          // tải 3 phần CÙNG LÚC (trước: lần lượt) – tối ưu 01/12/2026
+    const bufs = await Promise.all(Array.from({ length: CONFIG.modelParts }, async (_, i) => {
       const r = await fetch(`${CONFIG.model}.part${i}`); if(!r.ok) throw new Error('thiếu tệp mô hình phần ' + i);
-      bufs.push(new Uint8Array(await r.arrayBuffer()));
-    }
+      const b = new Uint8Array(await r.arrayBuffer()); $('status').textContent = `Đang tải mô hình… ${++xong}/${CONFIG.modelParts}`; return b;
+    }));
     const all = new Uint8Array(bufs.reduce((n, b) => n + b.length, 0)); let o = 0; for(const b of bufs){ all.set(b, o); o += b.length; }
     session = await ort.InferenceSession.create(all, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
     $('status').textContent = 'Sẵn sàng. Ảnh được xử lý ngay trên máy, không gửi đi đâu.';
@@ -372,14 +372,18 @@ async function detect(src, sx, sy, sw, sh){
   const g = c.getContext('2d', { willReadFrequently: true });
   g.fillStyle = 'rgb(114,114,114)'; g.fillRect(0, 0, S, S);
   g.imageSmoothingQuality = 'high'; g.drawImage(src, sx, sy, sw, sh, px, py, nw, nh);
-  const d = g.getImageData(0, 0, S, S).data, n = S * S, t = new Float32Array(3 * n);
+  return (await chayKhung(c, CONFIG.minConf)).map(b => ({ x: sx + (b.x - px) / r, y: sy + (b.y - py) / r, w: b.w / r, h: b.h / r, s: b.s }));
+}
+/* Chạy mô hình trên khung S×S đã vẽ sẵn; trả khung (toạ độ của khung) có điểm >= nguong. Dùng chung cho mọi chế độ. */
+async function chayKhung(c, nguong){
+  const S = CONFIG.size, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, S, S).data, n = S * S, t = new Float32Array(3 * n);
   for(let i = 0, j = 0; i < n; i++, j += 4){ t[i] = d[j] / 255; t[n + i] = d[j+1] / 255; t[2*n + i] = d[j+2] / 255; }
   const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, S, S]) });
   const o = out[session.outputNames[0]], [, C, N] = o.dims, a = o.data, res = [];
   for(let i = 0; i < N; i++){
     let s = 0; for(let k = 4; k < C; k++) s = Math.max(s, a[k*N + i]);
-    if(s < CONFIG.minConf) continue;
-    res.push({ x: sx + (a[i] - px) / r, y: sy + (a[N + i] - py) / r, w: a[2*N + i] / r, h: a[3*N + i] / r, s });
+    if(s < nguong) continue;
+    res.push({ x: a[i], y: a[N + i], w: a[2*N + i], h: a[3*N + i], s });
   }
   return res;
 }
@@ -391,7 +395,10 @@ function iou(a, b){
 }
 function nms(boxes, thr = CONFIG.iou){
   boxes.sort((p, q) => q.s - p.s);
-  const keep = [], cell = 64, grid = new Map(), key = (x, y) => x + ',' + y;
+  const keep = [], grid = new Map(), key = (x, y) => x + ',' + y;
+  // ô lưới KHÔNG nhỏ hơn khung to nhất: hai khung chạm nhau thì tâm cách < cạnh khung ≤ ô, nên luôn ở ô kề nhau và luôn được so.
+  // (sửa 01/12/2026 theo lệnh chủ dự án; trước: ô cố định 64 px, khung > ~190 px trùng nhau có thể lọt -> đếm đôi khi chụp rất gần. Khung ≤ 64 px: y như cũ)
+  let cell = 64; for(const b of boxes) cell = Math.max(cell, Math.ceil(Math.max(b.w, b.h)));
   for(const b of boxes){
     const gx = Math.floor(b.x / cell), gy = Math.floor(b.y / cell); let ok = true;
     outer: for(let dx = -1; dx <= 1; dx++) for(let dy = -1; dy <= 1; dy++){
@@ -843,6 +850,7 @@ $('btnSaveAll').onclick = () => {
 $('txtLabel').oninput = e => { if(R) R.label = e.target.value; };
 function newCount(){ closeRv(true); ITEMS = []; CUR = -1; R = null; show('home'); }
 $('btnNew').onclick = newCount; $('btnNew2').onclick = newCount;
+const xoaGan = { ds: [], het: 0 };
 function renderHistory(){
   const h = store.get('history', []), L = $('histList'); L.innerHTML = '';
   if(!h.length){ L.innerHTML = '<p class="hint">Chưa có kết quả nào.</p>'; return; }
@@ -855,8 +863,18 @@ function renderHistory(){
     const d2 = document.createElement('div'); d2.textContent = new Date(e.t).toLocaleString('vi-VN') + (e.pending ? ` · còn ${e.pending} ${e.mode === 'tube' ? 'ống vàng' : 'mục'} chưa soát` : ' · đã soát');
     if(e.mode === 'tube'){ d1.style.whiteSpace = 'normal'; d2.style.whiteSpace = 'normal'; }
     meta.append(b, d1, d2);
-    const del = document.createElement('button'); del.textContent = 'Xoá';
-    del.onclick = () => { if(confirm('Xoá kết quả này?')){ h.splice(i, 1); store.set('history', h); renderHistory(); } };
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'nutXoa'; del.textContent = 'Xoá';
+    del.onclick = () => {                 // bấm 2 lần mới xoá (không dùng hộp hỏi của trình duyệt), xoá xong có Hoàn tác – sửa 01/12/2026
+      if(del.dataset.hoi !== '1'){ del.dataset.hoi = '1'; del.textContent = 'Xoá?'; del.style.background = '#ff3b30'; del.style.color = '#fff';
+        clearTimeout(del._t); del._t = setTimeout(() => { del.dataset.hoi = ''; del.textContent = 'Xoá'; del.style.background = ''; del.style.color = ''; }, 3000); return; }
+      clearTimeout(del._t); const bo = h.splice(i, 1)[0]; store.set('history', h); renderHistory();
+      if(Date.now() > xoaGan.het) xoaGan.ds = [];                  // các mục xoá liền nhau (trong 6 giây) đều Hoàn tác được
+      xoaGan.ds.push({ bo, i }); xoaGan.het = Date.now() + 6000;
+      toast(`Đã xoá ${xoaGan.ds.length} kết quả.`, 6000); const t = $('toast'), u = document.createElement('button'); u.type = 'button'; u.id = 'btnHoanTac'; u.textContent = 'Hoàn tác';
+      u.style.cssText = 'margin-left:10px;padding:6px 14px;min-height:44px;border-radius:8px;font-weight:700'; t.append(u);
+      u.onclick = () => { const h2 = store.get('history', []); for(const x of xoaGan.ds.slice().reverse()) h2.splice(Math.min(x.i, h2.length), 0, x.bo);
+        store.set('history', h2); xoaGan.ds = []; renderHistory(); t.classList.add('hidden'); };
+    };
     div.append(im, meta, del); L.append(div);
   });
 }
@@ -1032,24 +1050,32 @@ var KHOANH = (function () {
   function timOng(d, W, H, vong, KR) {
     var k = (KR || 150) / vong.r, B = banDo(d, W, H, vong.x, vong.y, vong.r, k), mw = B.w, mh = B.h, m = B.m;
     var gR = vong.r * k, gcx = vong.x * k, gcy = vong.y * k;
-    var pre = new Float32Array((mw + 1) * mh);  // tổng dồn theo hàng
+    var pre = new Int32Array((mw + 1) * mh);      // m chỉ 0/1 -> tổng dồn là số nguyên, Int32 cho kết quả y hệt Float32, nhanh hơn  // tổng dồn theo hàng
     for (var y = 0; y < mh; y++) { var s = 0; pre[y * (mw + 1)] = 0; for (var x = 0; x < mw; x++) { s += m[y * mw + x]; pre[y * (mw + 1) + x + 1] = s; } }
-    function tongDia(x, y, hw) { var s = 0, R = hw.length - 1; for (var dy = -R; dy <= R; dy++) { var yy = y + dy; if (yy < 0 || yy >= mh) continue; var a = hw[dy < 0 ? -dy : dy], xa = x - a, xb = x + a + 1; if (xa < 0) xa = 0; if (xb > mw) xb = mw; if (xb > xa) s += pre[yy * (mw + 1) + xb] - pre[yy * (mw + 1) + xa]; } return s; }
+    var W1 = mw + 1;
+    function tongDia(x, y, hw) {               // tổng điểm "có vật" trong đĩa tâm (x,y) – cộng theo từng hàng bằng tổng dồn (số nguyên, chính xác)
+      var s = 0, R = hw.length - 1, d0 = y - R < 0 ? -y : -R, d1 = y + R >= mh ? mh - 1 - y : R;
+      for (var dy = d0; dy <= d1; dy++) { var a = hw[dy < 0 ? -dy : dy], xa = x - a, xb = x + a + 1, o = (y + dy) * W1; if (xa < 0) xa = 0; if (xb > mw) xb = mw; if (xb > xa) s += pre[o + xb] - pre[o + xa]; }
+      return s;
+    }
     function nuaRong(r) { var R = Math.floor(r), hw = new Int32Array(R + 1), A = 0; for (var dy = 0; dy <= R; dy++) { hw[dy] = Math.floor(Math.sqrt(r * r - dy * dy)); A += (2 * hw[dy] + 1) * (dy ? 2 : 1); } hw.A = A; return hw; }
     var x0 = Math.max(0, Math.floor(gcx - gR)), x1 = Math.min(mw - 1, Math.ceil(gcx + gR)), y0 = Math.max(0, Math.floor(gcy - gR)), y1 = Math.min(mh - 1, Math.ceil(gcy + gR));
-    var best = null;
+    var best = null, DX = [], riCu = -1, P = null, qP = 0;   // các điểm lưới (bước 2) nằm trong gáo – tính một lần cho mọi bán kính
+    for (var y = y0; y <= y1; y += 2) for (var x = x0; x <= x1; x += 2) if ((x - gcx) * (x - gcx) + (y - gcy) * (y - gcy) <= gR * gR) DX.push(x, y);
     for (var r = gR * .09; r < gR * .20; r += gR * .005) {
-      var ri = Math.round(r), h1 = nuaRong(ri), h2 = nuaRong(Math.floor(ri * 1.35)), A1 = h1.A, A2 = h2.A - h1.A, C = [];
-      for (var y = y0; y <= y1; y += 2) for (var x = x0; x <= x1; x += 2) {
-        if ((x - gcx) * (x - gcx) + (y - gcy) * (y - gcy) > gR * gR) continue;
-        var s1 = tongDia(x, y, h1); if (s1 < .3 * A1) continue;
-        var v = s1 / A1 - (tongDia(x, y, h2) - s1) / A2 * .8;
-        if (v >= .30) C.push([v, x, y]);
+      var ri = Math.round(r);
+      if (ri !== riCu) {                       // tối ưu 01/12/2026: nhiều r làm tròn ra cùng ri -> danh sách ống y hệt, chỉ tính một lần
+        riCu = ri; var h1 = nuaRong(ri), h2 = nuaRong(Math.floor(ri * 1.35)), A1 = h1.A, A2 = h2.A - h1.A, C = [], n1 = .3 * A1;
+        for (var t = 0; t < DX.length; t += 2) {
+          var x = DX[t], y = DX[t + 1], s1 = tongDia(x, y, h1); if (s1 < n1) continue;
+          var v = s1 / A1 - (tongDia(x, y, h2) - s1) / A2 * .8;
+          if (v >= .30) C.push([v, x, y]);
+        }
+        C.sort(function (a, b) { return b[0] - a[0]; });
+        P = []; qP = 0; var sep = Math.floor(ri * 1.75), sep2 = sep * sep;
+        for (var c = 0; c < C.length; c++) { var ok = 1; for (var p = 0; p < P.length; p++) { var dx = C[c][1] - P[p][1], dy = C[c][2] - P[p][2]; if (dx * dx + dy * dy <= sep2) { ok = 0; break; } } if (ok) { P.push(C[c]); qP += C[c][0]; } }
       }
-      C.sort(function (a, b) { return b[0] - a[0]; });
-      var P = [], sep = Math.floor(ri * 1.75), sep2 = sep * sep, q = 0;
-      for (var c = 0; c < C.length; c++) { var ok = 1; for (var p = 0; p < P.length; p++) { var dx = C[c][1] - P[p][1], dy = C[c][2] - P[p][2]; if (dx * dx + dy * dy <= sep2) { ok = 0; break; } } if (ok) { P.push(C[c]); q += C[c][0]; } }
-      if (!P.length) continue; q *= r * r;
+      if (!P.length) continue; var q = qP * (r * r);
       if (!best || q > best.q) best = { q: q, r: r, P: P };
     }
     if (!best) return { ong: [], r: 0 };
@@ -1121,7 +1147,7 @@ const TB = {
   cutTol: 0.10,                    // vòng gáo vượt mép ảnh quá 10% bán kính: gáo bị cắt (3–10%: chỉ nhắc, vì vòng gáo "ôm sát ống" là ước lượng)
   minSharp: 9              // độ nét tối thiểu (xem ongDoNet)
 };
-const OG = { img: null, k: 1, gao: null, ngoai: null, ong: [], rOng: 0, tool: 'ong', zoom: 1, ghiChu: [], drag: null, ms: 0,
+const OG = { img: null, nho: new Map(), k: 1, gao: null, ngoai: null, ong: [], rOng: 0, tool: 'ong', zoom: 1, ghiChu: [], drag: null, ms: 0,
   phase: 'khoanh', cap: 25, exp: 0, ngoaiOng: [], head: 0, tDem: 0, chamXanh: false, sharp: 0, loiKhoanh: false, saved: false, luot: 0, file: '' };
 const ocv = $('ongCv'), og = ocv.getContext('2d');
 const MAU_KQ = { xanh: '#21d066', do: '#ff3b30', vang: '#ffd21a' }, TEN_KQ = { xanh: 'XANH', do: 'ĐỎ', vang: 'VÀNG' }, KY_KQ = { xanh: 'X', do: 'Đ', vang: 'V' };
@@ -1146,7 +1172,7 @@ async function ongMo(file){
     const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
     const d = x.getImageData(0, 0, c.width, c.height);
     const kq = KHOANH.chay(d.data, c.width, c.height, {});
-    OG.img = img; OG.k = k; OG.small = d; OG.zoom = 1; OG.ghiChu = kq.ghiChu || []; OG.file = file.name || '';
+    OG.img = img; OG.nho = new Map(); OG.k = k; OG.small = d; OG.zoom = 1; OG.ghiChu = kq.ghiChu || []; OG.file = file.name || '';
     OG.phase = 'khoanh'; OG.ngoaiOng = []; OG.saved = false; OG.chamXanh = false; OG.luot = 0; OG.tDem = 0; OG.chanSau = '';
     OG.cap = Math.max(1, parseInt($('inTubeCap').value) || 25); OG.exp = Math.max(0, parseInt($('inTubeExp').value) || 0);
     const up = o => o ? Object.assign({}, o, { x: o.x / k, y: o.y / k, r: o.r / k, r0: o.r0 ? o.r0 / k : undefined }) : null;
@@ -1173,8 +1199,7 @@ function ongKhoanhLai(){
 function ongKiem(){
   const B = [], W = OG.img.width, H = OG.img.height, G = OG.gao;
   if(OG.loiKhoanh){ B.push('Không thấy gáo trong ảnh. Chụp lại: thẳng từ trên xuống, cả miệng gáo nằm trong khung.'); return B; }
-  const vuot = Math.max(-(G.x - G.r), -(G.y - G.r), G.x + G.r - W, G.y + G.r - H) / G.r;   // vòng gáo vượt mép ảnh bao nhiêu phần bán kính
-  if(vuot > TB.cutTol) B.push('Gáo bị cắt ở mép ảnh. Chụp lại cho cả gáo nằm trọn trong khung (nếu máy khoanh sai vòng gáo: bấm "Vòng gáo" để kéo lại).');
+  if(vuotMep() > TB.cutTol) B.push('Gáo bị cắt ở mép ảnh. Chụp lại cho cả gáo nằm trọn trong khung (nếu máy khoanh sai vòng gáo: bấm "Vòng gáo" để kéo lại).');
   else if(OG.ong.some(o => o.x - o.r < 0 || o.y - o.r < 0 || o.x + o.r > W || o.y + o.r > H)) B.push('Có ống bị cắt ở mép ảnh. Chụp lại cho cả gáo nằm trọn trong khung.');
   if(2 * G.r < TB.minGaoFrac * Math.min(W, H)) B.push('Chụp xa quá: gáo chỉ chiếm ' + Math.round(200 * G.r / Math.min(W, H)) + '% bề ngang ảnh. Đưa máy lại gần cho gáo gần kín khung rồi chụp lại.');
   if(!OG.ong.length) B.push('Không thấy ống nào trong vòng gáo. Chụp lại (đủ sáng, chờ khói tan), hoặc kéo vòng gáo cho đúng rồi bấm "Khoanh lại ống".');
@@ -1232,18 +1257,6 @@ function ongMau(o){                 // màu cọng của ống = trung vị màu
 }
 
 /* ---------- Bước 3: đếm từng ống ---------- */
-async function inferCanvas(c){      // chạy mô hình trên khung 960×960 có sẵn, trả khung theo toạ độ của khung
-  const S = CONFIG.size, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, S, S).data, n = S * S, t = new Float32Array(3 * n);
-  for(let i = 0, j = 0; i < n; i++, j += 4){ t[i] = d[j] / 255; t[n + i] = d[j + 1] / 255; t[2 * n + i] = d[j + 2] / 255; }
-  const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, S, S]) });
-  const o = out[session.outputNames[0]], [, C, N] = o.dims, a = o.data, res = [];
-  for(let i = 0; i < N; i++){
-    let s = 0; for(let q = 4; q < C; q++) s = Math.max(s, a[q * N + i]);
-    if(s < TB.conf - TB.band) continue;
-    res.push({ x: a[i], y: a[N + i], w: a[2 * N + i], h: a[3 * N + i], s });
-  }
-  return res;
-}
 function ongGanNhat(x, y){ let b = null, bd = 1e18; for(const o of OG.ong){ const d = (o.x - x) * (o.x - x) + (o.y - y) * (o.y - y); if(d < bd){ bd = d; b = o; } } return b; }
 const ongRIn = o => 1.08 * Math.max(o.r, Math.min(o.r0 || o.r, OG.rOng));
 /* Một lần đếm: cắt từng ống từ ảnh, chỉnh về cỡ mô hình nhận tốt, xếp 16 ống vào một khung. Trả về mảng khung theo từng ống. */
@@ -1265,7 +1278,10 @@ async function ongDemLuot(pi, list, onStep){
       return { cx, cy, Cx, Cy };
     });
     x.setTransform(1, 0, 0, 1, 0, 0);
-    for(const b of await inferCanvas(c)){
+    // nhớ kết quả mô hình theo đúng nội dung khung (lần, cỡ phóng, tâm từng ống): đếm lại sau khi sửa vài vòng chỉ chạy mô hình cho nhóm ống bị đổi (tối ưu 01/12/2026)
+    const khoa = pi + '|' + f + '|' + meta.map(m => m.cx + ',' + m.cy).join(';');
+    let ra = OG.nho.get(khoa); if(!ra){ ra = await chayKhung(c, TB.conf - TB.band); OG.nho.set(khoa, ra); }
+    for(const b of ra){
       const j = Math.floor(b.y / cell) * nc + Math.floor(b.x / cell); if(j < 0 || j >= meta.length) continue;
       const m = meta[j], u = b.x - m.Cx, v = b.y - m.Cy;
       if(Math.abs(u) + b.w / 2 > cell / 2 - 2 || Math.abs(v) + b.h / 2 > cell / 2 - 2) continue;       // khung chạm mép ô
@@ -1286,7 +1302,7 @@ async function ongDem(){
     const t0 = performance.now(), conf = TB.conf, hi = conf + TB.band, nL = Math.ceil(OG.ong.length / TB.per);
     ongXep(); let luot = 0;
     const step = lan => async b0 => { $('busyText').textContent = `Đang đếm từng ống – lần ${lan}, nhóm ${b0 / TB.per + 1}/${nL}…`; await sleep(15); };
-    const p1 = await ongDemLuot(0, OG.ong, step(1)), p2 = await ongDemLuot(1, OG.ong, step(2)); luot += 2 * nL;
+    const n0 = OG.nho.size, p1 = await ongDemLuot(0, OG.ong, step(1)), p2 = await ongDemLuot(1, OG.ong, step(2));
     const all = p1.flat().filter(d => d.s >= hi);
     OG.head = all.length >= 5 ? median(all.map(d => Math.max(d.w, d.h))) : OG.rOng / 2.87;
     const near = OG.head * 0.5, co = (L, d, thr) => L.some(e => e.s >= thr && Math.hypot(e.x - d.x, e.y - d.y) < near);
@@ -1295,7 +1311,7 @@ async function ongDem(){
     // lần 3: mọi ống CHƯA chắc (hai lần đầu khác nhau, khác số chuẩn, có cọng điểm thấp, hoặc vòng bất thường)
     const can3 = OG.ong.filter((o, i) => !(dem(p1[i]) === OG.cap && dem(p2[i]) === OG.cap && sure1(p1[i], p2[i]) && !(o.co && o.co.length)));
     const p3s = can3.length ? await ongDemLuot(2, can3, async b0 => { $('busyText').textContent = `Đang đếm lại các ống chưa chắc – lần 3, nhóm ${b0 / TB.per + 1}/${Math.ceil(can3.length / TB.per)}…`; await sleep(15); }) : [];
-    luot += Math.ceil(can3.length / TB.per);
+    luot += OG.nho.size - n0;                                                // số lượt mô hình THẬT SỰ chạy lần này (nhóm đã có sẵn thì không chạy lại)
     // Kiểm sau lượt đếm đầu: các vòng máy khoanh (có vật) mà gần như không nhận ra cọng nào -> ảnh nhòe/khói dày/không phải gáo/màu chưa học: KHÔNG đưa số
     const may = OG.ong.map((o, i) => o.them ? -1 : dem(p1[i])).filter(v => v >= 0), tb = may.length ? may.reduce((a, b) => a + b, 0) / may.length : OG.cap;
     if(may.length && tb < 0.15 * OG.cap){
@@ -1314,7 +1330,8 @@ async function ongDem(){
     // lượt cả gáo: tìm cọng nằm NGOÀI mọi ống (đánh dấu tím, đếm riêng, không cộng vào ống)
     $('busyText').textContent = 'Đang tìm cọng nằm ngoài ống…'; await sleep(15);
     const G = OG.gao, sx = Math.max(0, G.x - G.r), sy = Math.max(0, G.y - G.r), ex = Math.min(OG.img.width, G.x + G.r), ey = Math.min(OG.img.height, G.y + G.r);
-    const whole = nms(await detect(OG.img, sx, sy, ex - sx, ey - sy)); luot++;
+    const kc = 'ca|' + [sx, sy, ex, ey].join(','); let ca = OG.nho.get(kc); if(!ca){ ca = await detect(OG.img, sx, sy, ex - sx, ey - sy); OG.nho.set(kc, ca); luot++; }
+    const whole = nms(ca.map(b => Object.assign({}, b)));   // bản sao: chấm tím không dùng chung đối tượng với phần nhớ
     OG.ngoaiOng = whole.filter(d => d.s >= hi && Math.hypot(d.x - G.x, d.y - G.y) <= G.r && !OG.ong.some(o => Math.hypot(d.x - o.x, d.y - o.y) <= ongRIn(o) * 1.07));
     OG.tDem = performance.now() - t0; OG.luot = luot; OG.phase = 'ketqua'; OG.saved = false; ocv.style.touchAction = 'manipulation';
     ongCapNhat(); window.scrollTo(0, 0);
@@ -1467,7 +1484,7 @@ function ongZoom(f){ OG.zoom = Math.max(1, Math.min(4, OG.zoom * f)); ocv.style.
 $('ongZi').onclick = $('ongZi2').onclick = () => ongZoom(1.4); $('ongZo').onclick = $('ongZo2').onclick = () => ongZoom(1 / 1.4);
 $('ongLai').onclick = ongKhoanhLai;
 $('ongMay').onclick = () => { const m = JSON.parse(JSON.stringify(OG.kqMay)); OG.ngoai = m.ngoai; OG.gao = m.gao; OG.ong = m.ong; OG.rOng = m.rOng; OG.loiKhoanh = m.loi; OG.chanSau = ''; ongCapNhat(); toast('Đã trả về kết quả máy khoanh'); };
-function ongDong(){ tubeDong(true); OG.img = null; OG.small = null; OG.ong = []; OG.phase = 'khoanh'; show('home'); }
+function ongDong(){ tubeDong(true); OG.img = null; OG.nho = new Map(); OG.small = null; OG.ong = []; OG.phase = 'khoanh'; show('home'); }
 $('ongMoi').onclick = $('ongMoi2').onclick = ongDong;
 $('ongDem').onclick = ongDem;
 $('ongCham').onclick = () => { OG.chamXanh = !OG.chamXanh; ongCapNhat(); };
@@ -1570,7 +1587,7 @@ loadModel();
    Định dạng gói: day-may\DINH-DANG-GOI.md (bản 2 – có ghi chú từng ống, ghi chú ảnh, ống "chưa sửa được"). Không gửi dữ liệu đi đâu ngoài file người dùng tự xuất. */
 (function(){
 'use strict';
-const DM_BAN = 'DM-2411e';
+const DM_BAN = 'DM-0212a';
 const MAUS = ['trắng', 'vàng', 'cam', 'đỏ', 'xanh lá', 'xanh dương', 'nâu cafe', 'khác'];
 const DM = { on: !!store.get('dmOn', false), file: null, W0: 0, H0: 0, ma: '', maXuat: false, kyLuu: '', mayOng: null, in: null, nhac: '', files: {}, mem: {}, idbHong: false, khoiPhuc: false };
 window.__dm = DM;
