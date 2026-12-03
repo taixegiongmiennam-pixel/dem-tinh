@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-0212a</title>
+<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-0312a</title>
 <meta name="description" content="Đếm cọng tinh trong cốc bằng camera, chạy ngay trên điện thoại">
 <meta name="theme-color" content="#16502e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -88,7 +88,7 @@ main{max-width:720px;margin:0 auto;padding:14px 16px 140px}
 </head>
 <body>
 <header>
-  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-0212a</small></h1>
+  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-0312a</small></h1>
   <button id="btnList" type="button" class="hidden">Danh sách</button>
   <button id="btnHistory" type="button">Lịch sử</button>
 </header>
@@ -1587,7 +1587,9 @@ loadModel();
    Định dạng gói: day-may\DINH-DANG-GOI.md (bản 2 – có ghi chú từng ống, ghi chú ảnh, ống "chưa sửa được"). Không gửi dữ liệu đi đâu ngoài file người dùng tự xuất. */
 (function(){
 'use strict';
-const DM_BAN = 'DM-0212a';
+const DM_BAN = 'DM-0312a';
+const NUT = () => window.__hlOn ? 'XÁC NHẬN ĐÚNG' : 'Lưu';                                  // trang Huấn luyện (huan-luyen/ma/hl.js) dùng nút XÁC NHẬN ĐÚNG thay nút Lưu gói
+const NUT_KD = () => window.__hlOn ? 'XÁC NHẬN ĐÚNG (cuối trang)' : 'Lưu gói: MÁY KHÔNG ĐẾM ĐƯỢC';
 const MAUS = ['trắng', 'vàng', 'cam', 'đỏ', 'xanh lá', 'xanh dương', 'nâu cafe', 'khác'];
 const DM = { on: !!store.get('dmOn', false), file: null, W0: 0, H0: 0, ma: '', maXuat: false, kyLuu: '', mayOng: null, in: null, nhac: '', files: {}, mem: {}, idbHong: false, khoiPhuc: false };
 window.__dm = DM;
@@ -1759,10 +1761,10 @@ function dmVe(){
     const B = ongKiem(), kd = !!OG.chanSau && B.length === 1;
     $('dmKD').classList.toggle('hidden', !kd);
     if(B.length && !kd){ h += `<p class="hint" style="margin:4px 0"><b>Ảnh này chưa dùng để dạy được.</b> Làm theo dòng <b>Chụp lại</b> ở phía trên, hoặc bấm <b>Ảnh khác</b> để chọn ảnh khác.</p>`; $('dmNut').classList.add('hidden'); $('dmCham').innerHTML = h; return; }
-    if(kd){ h += box(`<b>Máy KHÔNG đếm được gáo này</b> (thường là màu cọng máy chưa học). Nếu ảnh rõ, đúng là gáo, vòng ống đã đúng: nhập đủ số ống, tổng cọng, màu rồi bấm nút <b>Lưu gói: MÁY KHÔNG ĐẾM ĐƯỢC</b> bên dưới – gói này để máy tính chấm điểm và gán nhãn sau. Ảnh mờ / khói dày thì chụp lại.`);
+    if(kd){ h += box(`<b>Máy KHÔNG đếm được gáo này</b> (thường là màu cọng máy chưa học). Nếu ảnh rõ, đúng là gáo, vòng ống đã đúng: nhập đủ số ống, tổng cọng, màu rồi bấm nút <b>${NUT_KD()}</b> bên dưới – gói này để máy tính chấm điểm và gán nhãn sau. Ảnh mờ / khói dày thì chụp lại.`);
       $('dmKDTt').textContent = DM.luuLuc ? `Đã lưu gói lúc ${gioNgan(DM.luuLuc)}${sauLuu() ? ' – có thay đổi sau đó, bấm Lưu lại' : ''}. Xuất ở màn hình đầu → Gói dạy máy.` : 'Gói kiểu này chỉ có ảnh, vòng ống và số anh nhập (không có chấm).'; }
     const thieu = []; if(S == null || S < 1) thieu.push('số ống'); if(T == null) thieu.push('tổng cọng'); if(!mauNhap().length) thieu.push('màu');
-    if(thieu.length) h += `<p class="hint" style="margin:4px 0">Còn thiếu: <b>${thieu.join(', ')}</b>. ${kd ? 'Nhập xong rồi bấm nút <b>Lưu gói: MÁY KHÔNG ĐẾM ĐƯỢC</b>.' : 'Nhập xong rồi bấm <b>Đếm cọng từng ống</b>.'}</p>`;
+    if(thieu.length) h += `<p class="hint" style="margin:4px 0">Còn thiếu: <b>${thieu.join(', ')}</b>. ${kd ? `Nhập xong rồi bấm nút <b>${NUT_KD()}</b>.` : 'Nhập xong rồi bấm <b>Đếm cọng từng ống</b>.'}</p>`;
     if(DM.nhac && kd) h += `<div class="warnbox" id="dmNhac" style="background:#fde3e3;color:#8a1c1c;border-color:#f1a3a3">${DM.nhac}</div>`;
     if(S != null && S >= 1 && !OG.loiKhoanh) h += S === OG.ong.length ? `<p class="hint" style="margin:4px 0">${dau(true)} Số ống khớp: máy đang khoanh <b>${OG.ong.length}</b> ống.</p>`
       : box(`${dau(false)} Anh nhập <b>${S}</b> ống, máy đang khoanh <b>${OG.ong.length}</b>. Bấm <b>Thêm</b> rồi chạm ống bị sót, hoặc <b>Xóa</b> vòng thừa, cho tới khi bằng nhau rồi mới đếm.`);
@@ -1792,7 +1794,7 @@ function dmVe(){
     if(GK.length) h += `<div style="margin-top:8px"><b>Ống có ghi chú / chưa sửa được (${GK.length})</b> <span class="hint">– trên ảnh: ô tròn <b style="color:${MAU_GC}">cam «GC»</b> = có ghi chú, <b class="dmKS">tím «!»</b> = chưa sửa được. Chạm một dòng để mở ống.</span><div id="dmGcDs">` +
       GK.map(o => `<div class="dmGcDs" data-id="${o.id}"><b>#${o.id}</b> · ${tubeCount(o)}/${nhapOng(o)}${o.dmKS ? ' · <span class="dmKS">CHƯA SỬA ĐƯỢC</span>' : ''} · ${coGc(o) ? esc(gcGon(o.dmGc, 1000)) : '<span class="dmSai">chưa có ghi chú</span>'}</div>`).join('') + `</div></div>`;
     if(K.nghi.length) h += `<div style="margin-top:8px"><b>${K.nghi.length} ống khớp số nhưng còn chấm máy chưa chắc</b> <span class="hint">– không bắt buộc: chạm ống, xem chấm đúng thì bấm <b>Xác nhận ống này</b>; có xác nhận thì ống mới thành bài học cho máy.</span><div id="dmNghi" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">` + K.nghi.map(o => `<button type="button" class="dmBtn" style="border-color:#b98a00" data-id="${o.id}">#${o.id}</button>`).join('') + `</div></div>`;
-    h += `<p class="hint" style="margin:6px 0 0">Nút <b>Lưu gói dạy máy</b> (dưới đây) là để dạy máy. Nút «Lưu vào lịch sử đếm» ở cuối trang chỉ ghi lịch sử, không tạo gói.</p>`;
+    if(!window.__hlOn) h += `<p class="hint" style="margin:6px 0 0">Nút <b>Lưu gói dạy máy</b> (dưới đây) là để dạy máy. Nút «Lưu vào lịch sử đếm» ở cuối trang chỉ ghi lịch sử, không tạo gói.</p>`;
     if(DM.nhac) h += `<div class="warnbox" id="dmNhac" style="background:#fde3e3;color:#8a1c1c;border-color:#f1a3a3">${DM.nhac}</div>`;
     $('dmNut').classList.remove('hidden');
     $('dmLuuTt').textContent = DM.luuLuc ? `Đã lưu gói lúc ${gioNgan(DM.luuLuc)}${sauLuu() ? ' – có thay đổi sau đó, bấm Lưu lại' : ''}. Xuất ở màn hình đầu → Gói dạy máy.` : 'Lưu xong, gói nằm trong máy cho tới khi anh xuất.';
@@ -1853,6 +1855,7 @@ function dungMeta(ma, luc, buf, sha, kd, maCu){
     cong_ngoai_ong: (OG.ngoaiOng || []).filter(d => !d.removed).map(d => ({ x: r1(d.x), y: r1(d.y) })),
     phien_ban: { app: DM_BAN + ' / thử ống ' + (typeof BAN_THU === 'string' ? BAN_THU : ''), mo_hinh: (CONFIG.model || '') + ' (dem-tinh-v8)' } };
   if(maCu) meta.thay_cho = maCu;
+  try{ const hl = window.__hlMeta && window.__hlMeta(); if(hl) meta.huan_luyen = hl; }catch(e){}      // trang Huấn luyện: gói ghi mục / nhóm huấn luyện
   return { meta, K };
 }
 async function dmLuu(kd){
@@ -1870,10 +1873,10 @@ async function dmLuu(kd){
   if(kd && S != null && S !== K.n) loi.push(`Anh nhập <b>${S}</b> ống nhưng đang có <b>${K.n}</b> vòng ống – thêm/xóa vòng cho bằng nhau (gói kiểu này chỉ có giá trị khi vòng ống đúng).`);
   const hienNhac = () => { dmVe(); const el = $('dmNhac'); (el || $('dmCard')).scrollIntoView({ block: 'center' }); };
   if(loi.length){ DM.nhac = '<b>CHƯA LƯU.</b> ' + loi.join(' '); hienNhac(); return; }
-  if(kd && DM.kdHoi !== ky()){ DM.kdHoi = ky(); DM.nhac = `<b>CHƯA LƯU – anh xem lại ảnh:</b> ảnh có <b>RÕ NÉT</b>, không khói, nhìn thấy từng đầu cọng không? Ảnh nhòe/khói thì máy cũng "không đếm được" – ảnh như vậy <b>không dạy được, hãy chụp lại</b>. Ảnh rõ thì <b>bấm nút Lưu lần nữa</b>.`; hienNhac(); return; }
+  if(kd && DM.kdHoi !== ky()){ DM.kdHoi = ky(); DM.nhac = `<b>CHƯA LƯU – anh xem lại ảnh:</b> ảnh có <b>RÕ NÉT</b>, không khói, nhìn thấy từng đầu cọng không? Ảnh nhòe/khói thì máy cũng "không đếm được" – ảnh như vậy <b>không dạy được, hãy chụp lại</b>. Ảnh rõ thì <b>bấm nút ${NUT()} lần nữa</b>.`; hienNhac(); return; }
   const canh = []; if(!K.khopSoOng) canh.push(`số ống nhập ${S} ≠ ${K.n} vòng ống`); if(!K.khopTongOng) canh.push(`tổng nhập ${T} ≠ cộng số từng ống ${K.tongOngNhap}`);
   const khoa = canh.join('|');
-  if(canh.length && DM.nhacKhoa !== khoa){ DM.nhacKhoa = khoa; DM.nhac = `<b>CHƯA LƯU – số chưa tự khớp:</b> ${canh.join('; ')}. Nên sửa cho khớp (gói không khớp thì máy tính chỉ dùng được các ống anh đã sửa chấm). <b>Bấm nút Lưu lần nữa nếu vẫn muốn lưu.</b>`; hienNhac(); return; }
+  if(canh.length && DM.nhacKhoa !== khoa){ DM.nhacKhoa = khoa; DM.nhac = `<b>CHƯA LƯU – số chưa tự khớp:</b> ${canh.join('; ')}. Nên sửa cho khớp (gói không khớp thì máy tính chỉ dùng được các ống anh đã sửa chấm). <b>Bấm nút ${NUT()} lần nữa nếu vẫn muốn lưu.</b>`; hienNhac(); return; }
   busy(true, 'Đang lưu gói dạy máy…'); await sleep(20);
   try{
     const buf = DM.buf || (DM.buf = await DM.file.arrayBuffer()), sha = DM.sha || (DM.sha = await sha256Hex(buf)), luc = Date.now();
@@ -2060,7 +2063,7 @@ $('dmBtnDiem').onclick = async () => { show('dm'); await dmMan(); $('dmDiemCard'
 $('dmBack').onclick = () => show('home');
 window.addEventListener('pagehide', () => { if(DM.on && OG.img && DM.file){ clearTimeout(nhapT); nhapLuu(); } });
 document.addEventListener('visibilitychange', () => { if(document.hidden && DM.on && OG.img && DM.file){ clearTimeout(nhapT); nhapLuu(); } });
-window.__dmThu = { zipStore, crc32, cham, dungMeta, dmMan, khoHet, fileCua, ky, sauLuu, coGc, ban: DM_BAN };
+window.__dmThu = { zipStore, crc32, cham, dungMeta, dmMan, khoHet, fileCua, ky, sauLuu, coGc, ban: DM_BAN, dmLuu, ganIn, khoLay, khoiPhuc, dmDem, dmVe };
 if(DM.on){ MODE.m = 'tube'; syncModeUI(); ongSyncHome(); }      // đang bật Dạy máy: mở lại trang là vào thẳng chế độ đếm theo ống, thấy ngay số gói chưa xuất và gáo làm dở
 document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', dmHome));
 ganIn(); dmHome();
@@ -2292,11 +2295,529 @@ el('hdBody').addEventListener('change', ev => { const c = ev.target.closest('inp
   if(c.checked) X[c.dataset.hd] = `${p(d.getDate())}/${p(d.getMonth() + 1)}`; else delete X[c.dataset.hd];
   if(!G.set('hdXong', X) && typeof toast === 'function') toast('Máy không cho lưu (chế độ riêng tư?) – ô đánh dấu sẽ mất khi tải lại.', 5000);
   const y = dlg.scrollTop; ve(); dlg.scrollTop = y; });
-window.__hd = { mo, dong, NV, ban: 'HD-3011a' };
+window.__hd = { mo, dong, NV, hinh, ban: 'HD-3011a' };      // hinh: trang Huấn luyện dùng lại hình mẫu đúng/sai
 if(!G.get('hdDaXem', 0)) mo('cach');   // mở lần đầu: tự hiện
 })();
 
 </script>
 <!-- HD-END -->
+<!-- HL-BEGIN: huấn luyện (nguồn: huan-luyen/ma/hl.js, hl.css) -->
+<style>
+/* HUẤN LUYỆN – chỉ áp khi trang ở chế độ huấn luyện (html.hlOn) */
+html.hlOn #btnHistory, html.hlOn #btnList, html.hlOn #btnHD, html.hlOn #home { display:none!important }
+html.hlOn #ongLuu, html.hlOn #ongLabel, html.hlOn #ongMoi, html.hlOn #ongMoi2, html.hlOn #dmNut, html.hlOn #dmKD, html.hlOn #dmGcBox { display:none!important }
+#hl { font-size:17px; line-height:1.5 }
+#hl h2 { font-size:22px; margin:2px 0 8px }
+#hl h3 { font-size:19px; margin:4px 0 6px }
+#hl .hlCard { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px }
+#hl .hlMuc { border:2px solid var(--line) }
+#hl .hlMuc.xong { border-color:#12a14a }
+#hl button, .hlNut { min-height:48px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:17px; font-weight:700; padding:10px 12px }
+#hl button.hlChinh, .hlNut.hlChinh { background:var(--brand-2); color:#fff; border-color:var(--brand-2) }
+#hl button.hlDo, .hlNut.hlDo { border:2px solid #d23b3b; color:#d23b3b }
+#hl button:disabled { opacity:.45 }
+#hl .hlRong { display:block; width:100%; margin:8px 0 0 }
+#hl .hlHang { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0 }
+#hl .hlHang > * { flex:1 1 140px }
+#hl .hlChip { flex:1 1 150px; text-align:left; line-height:1.3 }
+#hl .hlChip small { display:block; font-weight:600; font-size:14px; color:var(--muted) }
+#hl .hlChip.xong { border:2px solid #12a14a }
+#hl .hlBadge { display:inline-block; font-size:14px; font-weight:800; padding:2px 10px; border-radius:999px; background:#ffe0b2; color:#8a4b00; vertical-align:middle }
+#hl .hlBadge.ok { background:#c8f0d4; color:#165c2e }
+#hl .hlTien { font-size:16px; margin:4px 0 0 }
+#hl .hlBar { height:10px; border-radius:6px; background:var(--line); overflow:hidden; margin:4px 0 2px }
+#hl .hlBar i { display:block; height:100%; background:#12a14a }
+#hl .hlDoc { font-size:18px; line-height:1.55 }
+#hl .hlDoc li { margin:6px 0 }
+#hl .hlDoc b { color:var(--ink) }
+#hl .hlGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 }
+#hl figure { margin:0; background:var(--bg); border:2px solid var(--line); border-radius:12px; padding:6px; font-size:14px; line-height:1.3 }
+#hl figure.d { border-color:#12a14a } #hl figure.s { border-color:#d23b3b }
+#hl figure svg { display:block; border-radius:8px }
+#hl figcaption { margin-top:4px }
+#hl .hlLoi { background:#fde3e3; color:#8a1c1c; border:1px solid #f1a3a3; border-radius:12px; padding:10px 12px; margin:8px 0; font-size:17px }
+#hl .hlOk { background:#e4f6ea; color:#0c5a2a; border:1px solid #9fd6b3; border-radius:12px; padding:10px 12px; margin:8px 0; font-size:17px }
+#hl .hlCanh { background:#fff3e0; color:#8a4b00; border:1px solid #ffcc80; border-radius:12px; padding:10px 12px; margin:8px 0; font-size:16px }
+#hl .hlKhoa { opacity:.6; border-style:dashed }
+#hl .hlNho { font-size:14px; color:var(--muted) }
+#hl input[type=text], #hl textarea { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:17px; background:var(--bg); color:var(--ink); font-family:inherit }
+#hl textarea { min-height:90px; resize:vertical }
+#hl .hlGc { border-top:1px solid var(--line); padding:8px 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:16px }
+#hl .hlAnh { border-top:1px solid var(--line); padding:8px 0; font-size:16px }
+#hlBarOng, #hlXN { border:3px solid var(--brand-2) }
+#hlBarOng { font-size:16px; line-height:1.45 }
+#hlBarOng b.t { font-size:18px }
+#hlXN textarea { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:12px; padding:12px; font-size:17px; background:var(--bg); color:var(--ink); font-family:inherit; min-height:90px }
+#hlXN .hlLoi { background:#fde3e3; color:#8a1c1c; border:1px solid #f1a3a3; border-radius:12px; padding:10px 12px; margin:8px 0; font-size:16px }
+#hlXN button, #hlBarOng button { min-height:48px }
+:root[data-theme="dark"] #hl .hlLoi, :root[data-theme="dark"] #hlXN .hlLoi { background:#3d1717; color:#ffb4b4; border-color:#7a2a2a }
+:root[data-theme="dark"] #hl .hlOk { background:#12301e; color:#a7e8bf; border-color:#2b6b44 }
+:root[data-theme="dark"] #hl .hlCanh { background:#3a2a10; color:#ffd08a; border-color:#7a5520 }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #hl .hlLoi, :root:not([data-theme="light"]) #hlXN .hlLoi { background:#3d1717; color:#ffb4b4; border-color:#7a2a2a }
+  :root:not([data-theme="light"]) #hl .hlOk { background:#12301e; color:#a7e8bf; border-color:#2b6b44 }
+  :root:not([data-theme="light"]) #hl .hlCanh { background:#3a2a10; color:#ffd08a; border-color:#7a5520 }
+}
+html.hlOn.hlKD #ongBlock { display:none!important }
+/* nút, ô nhập ở bước anh kiểm / gói dạy máy / màn một ống: tối thiểu 44 px cho ngón tay */
+html.hlOn #ong button, html.hlOn #ong input, html.hlOn #ong select, html.hlOn #dm button, html.hlOn #tubeDlg button, html.hlOn #tubeDlg input { min-height:44px }
+html.hlOn #ong .dmBtn { min-width:64px }
+</style>
+<script>
+/* ===== HUẤN LUYỆN (phương án B: khung + 3 mục) – gắn thêm vào trang thử thu-ong.html, KHÔNG sửa mã đếm =====
+   Mở trang: chỉ thấy phần HUẤN LUYỆN. Phần Đếm ẩn (mã giữ nguyên) – "Mở sau khi huấn luyện xong".
+   Quy trình mỗi mục: chọn nhóm (màu / số lệch) → ĐỌC nội dung → XÁC NHẬN → CHỤP → APP TỰ KIỂM ảnh (chưa đạt: lý do + ảnh mẫu + chụp lại)
+   → ANH KIỂM, SỬA TẤT CẢ (gáo, ống, chấm, số, màu) + GHI CHÚ LỖI → "XÁC NHẬN ĐÚNG" (= lưu gói dạy máy của chế độ Dạy máy) → đủ ảnh: HOÀN THÀNH.
+   Lưu trên máy: localStorage 'hl' (tiến độ, nhóm đã chọn, bước đang làm, ghi chú); ảnh + sửa nằm trong gói dạy máy (IndexedDB, dm.js).
+   Tắt (bộ thử đếm cũ / mở phần Đếm): địa chỉ có ?dem=1, hoặc localStorage hlTat = '1'. */
+(function(){
+'use strict';
+const HL_BAN = 'HL-0312a';
+let tat = false, quaDem = false; try{ const h0 = JSON.parse(localStorage.getItem('hl') || 'null');
+  quaDem = /[?&]dem=1(&|$)/.test(location.search) && !!(h0 && h0.xongHet && Array.isArray(h0.anh) && h0.anh.length >= 85);      // ?dem=1 chỉ mở Đếm khi đã xong 3 mục (chưa xong thì vẫn vào Huấn luyện)
+  tat = quaDem || localStorage.getItem('hlTat') === '1'; }catch(e){}
+if(tat){ window.__hl = { tat: true, ban: HL_BAN };
+  if(quaDem){ const b = document.createElement('button'); b.type = 'button'; b.id = 'btnHL'; b.textContent = '◀ Huấn luyện'; b.style.minHeight = '44px'; b.onclick = () => { location.href = location.pathname; };
+    const hd = document.querySelector('header'); if(hd) hd.insertBefore(b, hd.querySelector('#btnHistory')); }
+  return; }
+const DMT = window.__dmThu, DM = window.__dm;
+if(!DMT || !DM || !DMT.dmLuu){ console.error('Huấn luyện: thiếu Dạy máy'); return; }
+window.__hlOn = true; document.documentElement.classList.add('hlOn');
+DM.on = true; store.set('dmOn', true);
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const gio = t => { const d = new Date(t); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+
+/* ---------- các mục ---------- */
+const MAU_HL = [{ k: 'trắng', can: 30, ghi: 'khó nhất – máy đang thấy yếu' }, { k: 'xanh dương', can: 20, ghi: 'máy chưa đếm được' }, { k: 'nâu cafe', can: 20, ghi: 'máy chưa học' },
+  { k: 'cam', can: 10, ghi: 'đối chứng' }, { k: 'vàng', can: 10, ghi: 'đối chứng' }];
+const CAN_KHAC = 10, LECH = [22, 23, 24, 26, 27], CAN_LECH = 12, CAN_DAY = 15, ONG_DAY = 30;
+const MUC = {
+  M1: { ten: 'Gáo cọng – màu anh tự chọn', ngan: 'Gáo một màu' },
+  M2: { ten: 'Gáo đầy, ống đủ 25 (đã đếm tay)', ngan: 'Gáo đầy' },
+  M3: { ten: 'Ống lệch (22, 23, 24, 26, 27 cọng)', ngan: 'Ống lệch' } };
+const THU_TU = ['M1', 'M2', 'M3'];
+const MAUS_DM = ['trắng', 'vàng', 'cam', 'đỏ', 'xanh lá', 'xanh dương', 'nâu cafe', 'khác'];
+const mauGon = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 30);
+const mauDM = m => { m = mauGon(m); if(m === 'nâu' || m === 'cafe' || m === 'nâu cà phê') return 'nâu cafe'; return MAUS_DM.indexOf(m) >= 0 ? m : 'khác'; };
+const canMau = m => (MAU_HL.find(x => x.k === m) || { can: CAN_KHAC }).can;
+function canNhom(muc, g){ return muc === 'M1' ? canMau(g) : muc === 'M2' ? CAN_DAY : CAN_LECH; }
+const tenNhom = (muc, g) => muc === 'M1' ? 'cọng ' + g : muc === 'M2' ? 'gáo đầy' : 'ống lệch ' + g + ' cọng';
+
+/* ---------- lưu trên máy ---------- */
+const S0 = () => ({ v: 1, cur: { buoc: 'ds', muc: '', nhom: '' }, chon: { M1: [] }, anh: [], gcChung: '', xongBao: {} });
+let S = S0();
+try{ const v = JSON.parse(localStorage.getItem('hl') || 'null'); if(v && v.v === 1) S = Object.assign(S0(), v); }catch(e){}
+if(!S.cur) S.cur = S0().cur; if(!S.chon || !Array.isArray(S.chon.M1)) S.chon = { M1: [] }; if(!Array.isArray(S.anh)) S.anh = [];
+let baoLuu = false;
+function luu(){ try{ S.xongHet = xongHet(); localStorage.setItem('hl', JSON.stringify(S)); return true; }catch(e){ if(!baoLuu){ baoLuu = true; toast('Máy không cho lưu (chế độ riêng tư?) – tiến độ sẽ mất khi tải lại trang.', 6000); } return false; } }
+const datCua = (muc, g) => S.anh.filter(a => a.muc === muc && a.nhom === g).length;
+const tongMuc = muc => S.anh.filter(a => a.muc === muc).length;
+function nhomMuc(muc){ return muc === 'M1' ? S.chon.M1.filter(g => datCua('M1', g) > 0) :      // M1: chỉ tính màu đã có ảnh xác nhận (lỡ chạm một màu không bắt buộc màu đó)
+ muc === 'M2' ? ['day'] : LECH.map(String); }
+function xongMuc(muc){ const G = nhomMuc(muc); return G.length > 0 && G.every(g => datCua(muc, g) >= canNhom(muc, g)); }
+const xongHet = () => THU_TU.every(xongMuc);
+
+/* ---------- hình mẫu (SVG, không tải ảnh) ---------- */
+const HD = window.__hd || {};
+function ongs(cx, cy, R, r, bo, to){ let s = '', i = 0; const d = r * 2.15;
+  for(let y = -R; y <= R; y += d * .87) for(let x = -R; x <= R; x += d){ const xx = x + ((Math.round((y + R) / (d * .87)) % 2) ? d / 2 : 0);
+    if(Math.hypot(xx, y) + r > R * .92) continue; i++; if(bo && bo(i)) continue;
+    const t = to && to(i); s += `<circle cx="${(cx + xx).toFixed(1)}" cy="${(cy + y).toFixed(1)}" r="${r}" fill="${t ? '#e98a2c' : '#e98a2c'}" stroke="${t ? '#ff3b30' : '#7a3d00'}" stroke-width="${t ? 2.4 : .8}"/>` + (t ? `<text x="${(cx + xx).toFixed(1)}" y="${(cy + y + 3.5).toFixed(1)}" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">${t}</text>` : ''); }
+  return s; }
+function hinhRieng(k){
+  const W = 150, H = 112, cx = 75, cy = 56; let b = `<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#2b2f2c"/>`, du = 0;
+  const gao = (x, y, R) => `<ellipse cx="${x}" cy="${y}" rx="${R}" ry="${R}" fill="#cfd6d2" stroke="#8a948f" stroke-width="3"/>`;
+  if(k === 'voi'){ b += gao(cx, cy, 48) + ongs(cx, cy, 48, 7, i => i % 3 !== 0); }
+  else if(k === 'lech'){ b += gao(cx, cy, 48) + ongs(cx, cy, 48, 7, null, i => i === 9 ? '24' : ''); du = 1; }
+  else if(k === 'toi'){ b += gao(cx, cy, 48) + ongs(cx, cy, 48, 7) + `<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="#000" opacity=".78"/>`; }
+  else if(k === 'nen'){ b += `<g opacity=".9">` + gao(cx, cy, 48) + `</g>`; for(let y = 8; y < 104; y += 12) for(let x = 27; x < 123; x += 12) if(Math.hypot(x + 6 - cx, y + 6 - cy) < 44) b += `<rect x="${x}" y="${y}" width="12" height="12" fill="${(x + y) % 24 ? '#e98a2c' : '#a8571a'}"/>`; }
+  else if(k.indexOf('mau:') === 0){ const [, hx, d] = k.split(':'); b += gao(cx, cy, 48) + ongs(cx, cy, 48, 7).replace(/fill="#e98a2c"/g, `fill="${hx}"`); du = d === '1' ? 1 : 0; }
+  const dau = du === 1 ? `<circle cx="138" cy="13" r="10" fill="#12a14a"/><path d="M133 13 l4 4 l7 -8" stroke="#fff" stroke-width="2.6" fill="none"/>` : `<circle cx="138" cy="13" r="10" fill="#d23b3b"/><path d="M134 9 l8 8 M142 9 l-8 8" stroke="#fff" stroke-width="2.6"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-hidden="true">${b}${dau}</svg>`;
+}
+const MAU_HEX = { 'trắng': '#f4f4f0', 'xanh dương': '#3d7bff', 'nâu cafe': '#6b4226', 'nâu': '#6b4226', 'cam': '#e98a2c', 'vàng': '#f2c200', 'đỏ': '#d62828', 'xanh lá': '#2fa84f', 'tím/hồng': '#e86fb0', 'xám/tối': '#55595c' };
+const hexMau = m => MAU_HEX[m] || '#e98a2c';
+const hinh = k => (['voi', 'lech', 'toi', 'nen'].indexOf(k) >= 0 || k.indexOf('mau:') === 0) ? hinhRieng(k) : (HD.hinh ? HD.hinh(k) : '');
+const figMau = (g, chu) => MAU_HEX[g] ? fig('mau:' + MAU_HEX[g] + ':1', chu, true) : fig('dung', chu + ' (hình mẫu không vẽ được màu này)', true);
+const fig = (k, chu, dung) => `<figure class="${dung ? 'd' : 's'}">${hinh(k)}<figcaption><b>${dung ? 'ĐÚNG' : 'SAI'}</b> – ${chu}</figcaption></figure>`;
+
+/* ---------- nội dung huấn luyện ---------- */
+const CHUP = `<li>Chụp <b>thẳng từ trên xuống</b>, cả miệng gáo nằm trọn trong khung, gáo chiếm gần kín bề ngang ảnh (cách khoảng 25–35 cm).</li>
+<li><b>Nhấc gáo khỏi mặt nitơ, chờ khói tan</b>; đủ sáng, không rọi đèn thẳng (lóa trắng); không để tay, bóng điện thoại che gáo.</li>
+<li><b>Giữ yên tay</b>, chạm màn hình vào đầu cọng để lấy nét rồi mới bấm.</li>
+<li>Dùng nút <b>Chụp ảnh</b> trong app, hoặc ảnh <b>GỐC</b> trong máy. <b>Không</b> dùng ảnh đã gửi qua Zalo / WhatsApp / Messenger (bị nén, máy học sai).</li>
+<li><b>Làm nhanh</b>: cọng không được để ngoài nitơ lâu. Chụp xong trả gáo về bình ngay – kiểm và sửa làm trên ảnh, không cần cầm gáo.</li>`;
+const SAU = `<li>App <b>tự kiểm ảnh</b>: mờ, tối, lóa, ảnh nén, có thấy gáo, số ống, màu. Chưa đạt thì app nói lý do và cho chụp lại.</li>
+<li>Đạt thì tới lượt anh <b>kiểm và sửa</b>: vòng gáo, vòng từng ống (thêm / xóa / kéo), chấm từng cọng (chạm chấm để bỏ, chạm chỗ trống để thêm), số ống, tổng cọng, màu. Máy sai chỗ nào thì <b>ghi chú lỗi</b> (ô ghi chú ảnh, và ô ghi chú trong từng ống).</li>
+<li>Xong bấm <b>XÁC NHẬN ĐÚNG</b>. Chỉ ảnh anh đã xác nhận mới được tính và mới dùng để dạy máy.</li>`;
+function noiDung(muc, g){
+  if(muc === 'M1') return `<h3>Mục 1 · Gáo cọng <u>${esc(g)}</u></h3>
+<p><b>Để làm gì:</b> máy hiện thấy yếu cọng trắng (khoảng 35–65%), chưa đếm được cọng xanh dương, nâu cafe. Cần ảnh <b>gốc</b> từng màu để máy học lại. Màu cam / vàng dùng để đối chứng.</p>
+<p><b>Cần:</b> ${canMau(g)} ảnh màu này (đã đạt ${datCua('M1', g)}). Nhiều gáo khác nhau, mỗi gáo 2–3 ảnh.</p>
+<ol><li><b>Chuẩn bị:</b> gáo chỉ có cọng <b>${esc(g)}</b> (gáo lẫn màu khác thì không dùng ở mục này). Biết <b>số ống</b> và <b>tổng cọng</b> của gáo (theo sổ / đếm tay).</li>${CHUP}${SAU}</ol>
+<div class="hlGrid">${figMau(g, 'gáo chỉ cọng ' + esc(g) + ', thẳng, đủ sáng, rõ đầu cọng, gáo trọn khung')}${fig('mo', 'mờ, rung tay', false)}${fig('cat', 'gáo bị cắt mép', false)}${fig('xa', 'chụp xa, gáo nhỏ', false)}${fig('khoi', 'khói nitơ che', false)}${fig('loa', 'đèn rọi bị lóa', false)}</div>`;
+  if(muc === 'M2') return `<h3>Mục 2 · Gáo đầy, ống đủ 25 (đã đếm tay)</h3>
+<p><b>Để làm gì:</b> đo việc máy khoanh gáo và khoanh từng ống trên ảnh gốc gáo đầy (36–40 ống như gáo 3T, 5T), và đo máy đếm đúng 25 ở bao nhiêu ống.</p>
+<p><b>Cần:</b> ${CAN_DAY} ảnh = 5 gáo đầy × 3 ảnh (đã đạt ${datCua('M2', 'day')}).</p>
+<ol><li><b>Chuẩn bị:</b> gáo <b>ĐẦY</b> (từ ${ONG_DAY} ống trở lên), <b>mọi ống đã đếm tay đủ 25 cọng</b>. Biết số ống; tổng = số ống × 25.</li>
+<li>Ống nào không đủ 25 thì <b>không dùng ở mục này</b> – để dành cho mục 3 (Ống lệch).</li>${CHUP}${SAU}</ol>
+<div class="hlGrid">${fig('dung', 'gáo đầy, ống đứng thẳng', true)}${fig('voi', 'gáo vơi, ít ống', false)}${fig('nghieng', 'chụp nghiêng', false)}${fig('tay', 'tay che gáo', false)}</div>`;
+  return `<h3>Mục 3 · Ống lệch <u>${esc(g)} cọng</u></h3>
+<p><b>Để làm gì:</b> sai nguy hiểm nhất là máy báo 25 khi ống thật khác 25. Mục này đo xem máy có <b>bắt được ống lệch</b> không.</p>
+<p><b>Cần:</b> ${CAN_LECH} lượt cho số ${esc(g)} (đã đạt ${datCua('M3', g)}). Mỗi số 22, 23, 24, 26, 27 đều ${CAN_LECH} lượt.</p>
+<ol><li><b>Chuẩn bị:</b> gáo đầy, các ống đủ 25. Lấy <b>MỘT ống</b>, đếm tay, rút bớt / thêm cọng cho đúng <b>${esc(g)} cọng</b>. Nhớ ống lệch nằm ở đâu (ví dụ: sát mép trái).</li>
+<li>Mỗi lượt <b>đổi chỗ</b> ống lệch (giữa gáo, mép gáo…).</li>${CHUP}
+<li>Sau khi máy đếm: <b>chạm vào ống lệch</b> → ô <b>"Số THẬT của ống này"</b> → nhập <b>${esc(g)}</b>. Các ống khác để 25.</li>${SAU}
+<li>Xong lượt: trả cọng về đúng ống cũ cho đủ 25.</li></ol>
+<div class="hlGrid">${fig('lech', 'một ống lệch, anh nhớ vị trí', true)}${fig('de', 'ống đè nhau, không thấy đầu cọng', false)}${fig('mo', 'mờ', false)}${fig('khoi', 'khói che', false)}</div>`;
+}
+
+/* ---------- khung trang ---------- */
+const sec = document.createElement('section'); sec.id = 'hl'; document.querySelector('main').insertBefore(sec, document.querySelector('main').firstChild);
+const inCam = document.createElement('input'); inCam.type = 'file'; inCam.accept = 'image/*'; inCam.setAttribute('capture', 'environment'); inCam.className = 'hidden'; inCam.id = 'hlCam';
+const inPick = document.createElement('input'); inPick.type = 'file'; inPick.accept = 'image/*'; inPick.className = 'hidden'; inPick.id = 'hlPick';
+document.body.appendChild(inCam); document.body.appendChild(inPick);
+const KIEM = { loi: [], canh: [], dat: [], ghiDe: [], mauMay: '', file: null };
+
+const show0 = show;
+show = function(id){
+  if(id === 'home'){ show0('home'); el('home').classList.add('hidden'); sec.classList.remove('hidden');
+    if(S.cur.buoc === 'sua' || S.cur.buoc === 'kiem' || S.cur.buoc === 'dat'){ S.cur.buoc = S.cur.muc ? 'chup' : 'ds'; luu(); }
+    ve(); return; }
+  sec.classList.add('hidden'); show0(id);
+};
+function hienHL(){ for(const s of ['home', 'list', 'result', 'history', 'ong', 'dm']){ const e = el(s); if(e) e.classList.add('hidden'); } sec.classList.remove('hidden'); window.scrollTo(0, 0); }
+function di(buoc, muc, nhom){ S.cur.buoc = buoc; if(muc !== undefined) S.cur.muc = muc; if(nhom !== undefined) S.cur.nhom = nhom; luu(); hienHL(); ve(); }
+
+/* ---------- vẽ các màn ---------- */
+function thanh(dat, can){ return `<div class="hlBar"><i style="width:${Math.min(100, Math.round(100 * dat / Math.max(1, can)))}%"></i></div>`; }
+function veDs(){
+  const st = (el('status') || {}).textContent || '';
+  let h = `<div class="hlCard"><h2>HUẤN LUYỆN MÁY ĐẾM</h2><p style="margin:0">Làm lần lượt từng mục: <b>đọc → chụp → app tự kiểm → anh kiểm, sửa, ghi chú → XÁC NHẬN ĐÚNG</b>. Xong cả 3 mục mới mở phần Đếm.</p><p class="hlNho" id="hlTT">${esc(st)}</p></div>`;
+  for(const m of THU_TU){ const x = xongMuc(m), G = nhomMuc(m);
+    let tien = '';
+    if(m === 'M1'){ const G1 = S.chon.M1; tien = G1.length ? G1.map(g => datCua(m, g) ? `<div class="hlTien">cọng <b>${esc(g)}</b>: đã đạt <b>${datCua(m, g)} / cần ${canMau(g)}</b> ảnh ${datCua(m, g) >= canMau(g) ? '✓' : ''}</div>${thanh(datCua(m, g), canMau(g))}` : `<div class="hlTien hlNho">cọng ${esc(g)}: chưa có ảnh (không bắt buộc)</div>`).join('') : `<div class="hlTien">Chưa chọn màu nào. Anh chọn màu cọng khi vào mục (trắng, xanh dương, nâu cafe, cam, vàng, màu khác).</div>`; }
+    else if(m === 'M2') tien = `<div class="hlTien">đã đạt <b>${datCua(m, 'day')} / cần ${CAN_DAY}</b> ảnh</div>${thanh(datCua(m, 'day'), CAN_DAY)}`;
+    else tien = LECH.map(n => `<div class="hlTien">ống lệch <b>${n}</b>: đã đạt <b>${datCua(m, String(n))} / cần ${CAN_LECH}</b> ảnh ${datCua(m, String(n)) >= CAN_LECH ? '✓' : ''}</div>`).join('') + thanh(LECH.reduce((s, n) => s + Math.min(CAN_LECH, datCua(m, String(n))), 0), CAN_LECH * LECH.length);
+    h += `<div class="hlCard hlMuc${x ? ' xong' : ''}"><h3>${m.slice(1)}. ${esc(MUC[m].ten)} <span class="hlBadge${x ? ' ok' : ''}">${x ? '✓ XONG' : 'CHƯA XONG'}</span></h3>${tien}<button type="button" class="hlChinh hlRong" data-vao="${m}">Vào mục ${m.slice(1)}</button></div>`; }
+  h += `<div class="hlCard hlNho" style="font-size:16px">Các mục còn lại (ánh sáng khác nhau, ảnh khó: khói, nghiêng, tay che…, thử trên iPhone) <b>sẽ thêm sau khi anh thử 3 mục này</b>.</div>`;
+  const nGc = demGc();
+  h += `<div class="hlCard"><div class="hlHang"><button type="button" id="hlNutLoi">Lỗi anh đã ghi (${nGc})</button><button type="button" id="hlNutGoi">Gói dạy máy${DM.cho ? ` · còn ${DM.cho} chưa xuất` : ''}</button></div></div>`;
+  h += xongHet() ? `<div class="hlCard"><h3>ĐẾM CỌNG</h3><p>Đã xong 3 mục huấn luyện. Phần Đếm dùng mô hình hiện tại (chưa học lại) – vẫn phải soát ống vàng/đỏ.</p><button type="button" class="hlRong" id="hlMoDem">Mở phần Đếm</button></div>`
+    : `<div class="hlCard hlKhoa"><h3>ĐẾM CỌNG 🔒</h3><p style="margin:0"><b>Mở sau khi huấn luyện xong.</b></p></div>`;
+  h += `<p class="hlNho" style="text-align:center">${HL_BAN} · ${esc(DMT.ban)}</p>`;
+  return h;
+}
+function veMuc(m){
+  let h = `<div class="hlCard"><h2>${m.slice(1)}. ${esc(MUC[m].ten)}</h2>`;
+  if(m === 'M1'){ h += `<p style="margin:0"><b>Bước 1: chọn màu cọng của gáo sắp chụp</b> (không bắt buộc màu nào; mỗi màu đếm tiến độ riêng):</p><div class="hlHang">` +
+      MAU_HL.map(x => `<button type="button" class="hlChip${datCua('M1', x.k) >= x.can ? ' xong' : ''}" data-nhom="${esc(x.k)}">${esc(x.k)}<small>đã đạt ${datCua('M1', x.k)} / cần ${x.can} · ${esc(x.ghi)}</small></button>`).join('') +
+      S.chon.M1.filter(k => !MAU_HL.some(x => x.k === k)).map(k => `<button type="button" class="hlChip${datCua('M1', k) >= CAN_KHAC ? ' xong' : ''}" data-nhom="${esc(k)}">${esc(k)}<small>đã đạt ${datCua('M1', k)} / cần ${CAN_KHAC}</small></button>`).join('') +
+      `</div>` + (S.chon.M1.some(k => !datCua('M1', k)) ? `<p class="hlNho" style="margin:8px 0 0">Màu đã chọn nhưng chưa có ảnh (không bắt buộc, bỏ được):</p><div class="hlHang">` + S.chon.M1.filter(k => !datCua('M1', k)).map(k => `<button type="button" data-bomau="${esc(k)}" style="flex:0 0 auto">✕ Bỏ màu ${esc(k)}</button>`).join('') + `</div>` : '') + `<label for="hlMauKhac" style="display:block;margin:12px 0 4px"><b>Màu khác</b> (gõ tên màu):</label><div class="hlHang"><input type="text" id="hlMauKhac" maxlength="30" placeholder="vd: hồng, xanh lá, đỏ" autocomplete="off"><button type="button" id="hlMauKhacOk" style="flex:0 0 110px">Chọn</button></div>`; }
+  else if(m === 'M3'){ h += `<p style="margin:0"><b>Bước 1: chọn số cọng của ống lệch</b> lượt này (mỗi số đếm tiến độ riêng):</p><div class="hlHang">` +
+      LECH.map(n => `<button type="button" class="hlChip${datCua('M3', String(n)) >= CAN_LECH ? ' xong' : ''}" data-nhom="${n}">${n} cọng<small>đã đạt ${datCua('M3', String(n))} / cần ${CAN_LECH}</small></button>`).join('') + `</div>`; }
+  else h += `<p style="margin:0">Đã đạt <b>${datCua('M2', 'day')} / cần ${CAN_DAY}</b> ảnh.</p>${thanh(datCua('M2', 'day'), CAN_DAY)}<button type="button" class="hlChinh hlRong" data-nhom="day">Bắt đầu: đọc nội dung</button>`;
+  h += `</div>`;
+  const A = S.anh.filter(a => a.muc === m).sort((a, b) => b.t - a.t);
+  h += `<div class="hlCard"><h3>Ảnh anh đã xác nhận (${A.length})</h3>` + (A.length ? A.map(a => `<div class="hlAnh" data-ma="${esc(a.ma)}"><b>${esc(tenNhom(m, a.nhom))}</b> · ${gio(a.t)}${a.ten ? ' · ' + esc(a.ten) : ''}<br><span class="hlNho">${a.kd ? 'máy không đếm được' : `máy khớp ${a.khop}/${a.ong} ống`} · anh nhập ${a.soOng ?? '–'} ống, ${a.tong ?? '–'} cọng${a.gcN ? ` · ${a.gcN} ghi chú` : ''}</span><div class="hlHang"><button type="button" data-bo="${esc(a.ma)}" style="flex:0 0 auto">Bỏ khỏi tiến độ</button></div></div>`).join('') : '<p class="hlNho" style="margin:0">Chưa có.</p>') + `</div>`;
+  h += `<button type="button" class="hlRong" data-ve="ds">◀ Về danh sách mục</button>`;
+  return h;
+}
+function veDoc(){ const m = S.cur.muc, g = S.cur.nhom;
+  return `<div class="hlCard hlDoc">${noiDung(m, g)}</div><button type="button" class="hlChinh hlRong" id="hlDaDoc" style="font-size:19px;min-height:56px">XÁC NHẬN: tôi đã đọc – sang chụp ảnh</button><button type="button" class="hlRong" data-ve="muc">◀ Quay lại</button>`; }
+function veChup(){ const m = S.cur.muc, g = S.cur.nhom, d = datCua(m, g), c = canNhom(m, g);
+  return `<div class="hlCard"><h2>Chụp: ${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</h2><p style="margin:0">Đã đạt <b>${d} / cần ${c}</b> ảnh.</p>${thanh(d, c)}
+  <div class="hlGrid">${m === 'M1' ? figMau(g, 'gáo chỉ cọng ' + esc(g) + ', thẳng, đủ sáng') : fig(m === 'M3' ? 'lech' : 'dung', m === 'M3' ? 'thẳng, rõ, anh nhớ ống lệch' : 'thẳng, đủ sáng, gáo trọn khung', true)}<div style="font-size:15px">Thẳng từ trên xuống · gáo gần kín khung · chờ khói tan · giữ yên tay · ảnh <b>gốc</b>.${m === 'M3' ? ` <b>Một ống ${esc(g)} cọng</b>.` : m === 'M2' ? ' <b>Gáo đầy, ống đủ 25</b>.' : ` <b>Chỉ cọng ${esc(g)}</b>.`}</div></div>
+  <button type="button" class="hlChinh hlRong" id="hlChupNut" style="font-size:19px;min-height:56px">📷 Chụp ảnh</button><button type="button" class="hlRong" id="hlChonNut">Chọn ảnh GỐC có sẵn</button></div>
+  <div class="hlHang"><button type="button" data-ve="doc">Đọc lại nội dung</button><button type="button" data-ve="muc">◀ Về mục</button></div>`; }
+const SAMPLE = { mo: ['mo', 'giữ yên tay, chạm lấy nét'], cat: ['cat', 'cả gáo phải nằm trong khung'], xa: ['xa', 'đưa máy lại gần'], nen: ['nen', 'ảnh đã nén qua Zalo/WhatsApp'], toi: ['toi', 'ảnh tối'], loa: ['loa', 'đèn rọi bị lóa'],
+  khongGao: ['xa', 'không thấy gáo'], khongOng: ['khoi', 'không thấy ống (khói, tối)'], voi: ['voi', 'gáo vơi, ít ống'], mau: ['mau', 'màu cọng khác màu đã chọn'], khac: ['mo', 'ảnh chưa đạt'] };
+function veLoi(){ const m = S.cur.muc, g = S.cur.nhom, L = S.cur.loi || [];
+  const loai = Array.from(new Set(L.map(x => x.k))).filter(k => SAMPLE[k]);
+  const coGhiDe = L.length && L.every(x => x.ghiDe);
+  return `<div class="hlCard"><h2>ẢNH CHƯA ĐẠT – chụp lại</h2><p class="hlNho" style="margin:0">${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</p>` +
+    L.map((x, i) => `<div class="hlLoi"><b>Lý do${L.length > 1 ? ' ' + (i + 1) : ''}:</b> ${coGhiDe ? x.t : String(x.t).replace(/ ?Nếu (gáo đầy thật|ảnh đúng màu|anh chắc)[^<]*?(nút đỏ ở cuối[^.]*\.|$)/, '')}</div>`).join('') +
+    `<h3 style="margin-top:12px">Ảnh mẫu – chụp lại như ảnh ĐÚNG</h3><div class="hlGrid">${m === 'M1' ? figMau(g, `gáo chỉ cọng ${esc(g)}, thẳng, rõ, ảnh gốc`) : fig(m === 'M3' ? 'lech' : 'dung', 'thẳng, đủ sáng, gáo trọn khung, ảnh gốc', true)}${loai.map(k => k === 'mau' ? fig('mau:' + hexMau(S.cur.mauMay || 'cam') + ':0', `máy thấy cọng ${esc(S.cur.mauMay || 'màu khác')}, không phải ${esc(g)}`, false) : fig(SAMPLE[k][0], SAMPLE[k][1], false)).join('')}</div>
+    <button type="button" class="hlChinh hlRong" id="hlChupNut" style="font-size:19px;min-height:56px">📷 Chụp lại</button><button type="button" class="hlRong" id="hlChonNut">Chọn ảnh GỐC khác</button>` +
+    (coGhiDe ? `<div class="hlCanh" style="margin-top:12px">Nếu anh <b>chắc chắn</b> ảnh đúng (máy nhận sai): <button type="button" class="hlRong hlDo" id="hlGhiDe">Ảnh đúng, máy nhận sai – vẫn dùng (tự ghi chú lý do)</button></div>` : '') +
+    `</div><div class="hlHang"><button type="button" data-ve="doc">Đọc lại nội dung</button><button type="button" data-ve="muc">◀ Về mục</button></div>`; }
+function veDat(){ const m = S.cur.muc, g = S.cur.nhom;
+  return `<div class="hlCard"><h2>ẢNH ĐẠT – tới lượt anh kiểm</h2><p class="hlNho" style="margin:0">${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</p>` + KIEM.dat.map(t => `<div class="hlOk">✓ ${t}</div>`).join('') + KIEM.canh.map(t => `<div class="hlCanh">⚠ ${t}</div>`).join('') +
+    `<button type="button" class="hlChinh hlRong" id="hlSangSua" style="font-size:19px;min-height:56px">Sang bước ANH KIỂM VÀ SỬA</button><button type="button" class="hlRong" id="hlChupNut">Chụp lại ảnh khác</button></div>`; }
+function veXong(){ const m = S.cur.muc, g = S.cur.nhom, xm = xongMuc(m), ke = THU_TU.find(x => x !== m && !xongMuc(x));
+  const thieu = nhomMuc(m).filter(x => datCua(m, x) < canNhom(m, x));
+  return `<div class="hlCard" style="text-align:center"><div style="font-size:54px">✅</div><h2>HOÀN THÀNH ${xm ? 'MỤC ' + m.slice(1) : esc(tenNhom(m, g)).toUpperCase()}</h2>
+  <p>${xm ? esc(MUC[m].ten) + ': đã đủ ảnh anh xác nhận.' : `Đã đủ ${canNhom(m, g)} ảnh ${esc(tenNhom(m, g))}. Mục ${m.slice(1)} còn chưa đủ: <b>${thieu.map(x => esc(tenNhom(m, x)) + ' ' + datCua(m, x) + '/' + canNhom(m, x)).join(', ')}</b>.` + (m === 'M1' ? ` Màu nào không định làm tiếp: vào mục 1, bấm <b>"Bỏ khỏi tiến độ"</b> ở các ảnh màu đó.` : '')}</p>` +
+    (xongHet() ? `<p><b>Đã xong cả 3 mục.</b></p><button type="button" class="hlChinh hlRong" id="hlMoDem">Mở phần Đếm</button>` : ke ? `<button type="button" class="hlChinh hlRong" data-vao="${ke}">Sang mục ${ke.slice(1)}: ${esc(MUC[ke].ngan)}</button>` : '') +
+    (!xm ? `<button type="button" class="hlRong" data-ve="muc">Chọn nhóm khác của mục ${m.slice(1)}</button>` : '') + `<button type="button" class="hlRong" data-ve="ds">Về danh sách mục</button></div>`; }
+function demGc(){ let n = S.gcChung.trim() ? 1 : 0; for(const a of S.anh){ if(a.gcAnh) n++; n += (a.gcOng || []).length; } return n; }
+function veLoiDs(){
+  let h = `<div class="hlCard"><h2>LỖI ANH ĐÃ GHI</h2><p class="hlNho" style="margin:0">Gom mọi ghi chú của mọi mục (chỉ ảnh đã XÁC NHẬN). Ghi chú cũng nằm sẵn trong từng gói dạy máy.</p>
+  <label for="hlGcChung" style="display:block;margin:10px 0 4px"><b>Lỗi chung</b> (không theo ảnh nào – app tự lưu khi gõ; đi kèm bảng lỗi CSV và các gói xác nhận SAU khi ghi):</label><textarea id="hlGcChung" maxlength="3000" placeholder="vd: ô nhập số khó bấm; máy hay khoanh sót ống ở mép…">${esc(S.gcChung)}</textarea></div>`;
+  for(const m of THU_TU){ const A = S.anh.filter(a => a.muc === m && (a.gcAnh || (a.gcOng || []).length)).sort((a, b) => b.t - a.t);
+    h += `<div class="hlCard"><h3>${m.slice(1)}. ${esc(MUC[m].ngan)} (${A.length} ảnh có ghi chú)</h3>` + (A.length ? A.map(a => `<div class="hlGc"><b>${esc(tenNhom(m, a.nhom))}</b> · ${gio(a.t)} · gói …${esc(String(a.ma).slice(-4))}${a.gcAnh ? `<br>Ảnh: ${esc(a.gcAnh)}` : ''}${(a.gcOng || []).map(o => `<br>Ống #${o.id} (${o.c}/${o.n}${o.ks ? ', CHƯA SỬA ĐƯỢC' : ''}): ${esc(o.gc || '(chưa ghi chú)')}`).join('')}</div>`).join('') : '<p class="hlNho" style="margin:0">Chưa có ghi chú.</p>') + `</div>`; }
+  h += `<div class="hlCard"><button type="button" class="hlChinh hlRong" id="hlXuatGoi">Xuất gói dạy máy (kèm ghi chú) → Google Drive</button><button type="button" class="hlRong" id="hlXuatCsv">Xuất bảng lỗi (CSV)</button>
+  <p class="hlNho">Gói dạy máy xuất như cũ: bảng chia sẻ → Drive (mail taixe) → thư mục DEM-TINH-DAY-MAY. Bảng lỗi CSV gửi cùng chỗ.</p></div><button type="button" class="hlRong" data-ve="ds">◀ Về danh sách mục</button>`;
+  return h;
+}
+function ve(){
+  const b = S.cur.buoc;
+  if(b === 'muc' && S.cur.muc) sec.innerHTML = veMuc(S.cur.muc);
+  else if(b === 'doc' && S.cur.nhom) sec.innerHTML = veDoc();
+  else if(b === 'chup' && S.cur.nhom) sec.innerHTML = veChup();
+  else if(b === 'loi' && S.cur.nhom) sec.innerHTML = veLoi();
+  else if(b === 'dat' && S.cur.nhom) sec.innerHTML = veDat();
+  else if(b === 'xong' && S.cur.nhom) sec.innerHTML = veXong();
+  else if(b === 'loiDs') sec.innerHTML = veLoiDs();
+  else { S.cur.buoc = 'ds'; sec.innerHTML = veDs(); }
+}
+setInterval(() => { const t = el('hlTT'), s = el('status'); if(t && s && t.textContent !== s.textContent) t.textContent = s.textContent; }, 1000);
+
+/* ---------- bấm ---------- */
+let boHoi = '';
+sec.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if(!b) return;
+  if(b.dataset.vao){ di('muc', b.dataset.vao, ''); return; }
+  if(b.dataset.ve){ const v = b.dataset.ve; if(v === 'ds') di('ds'); else if(v === 'muc') di('muc'); else if(v === 'doc') di('doc'); return; }
+  if(b.dataset.nhom){ chonNhom(b.dataset.nhom); return; }
+  if(b.dataset.bomau){ const k = b.dataset.bomau; if(!datCua('M1', k)){ S.chon.M1 = S.chon.M1.filter(x => x !== k); luu(); ve(); toast('Đã bỏ màu ' + k + ' khỏi mục 1.'); } return; }
+  if(b.dataset.bo){ const ma = b.dataset.bo; if(boHoi !== ma){ boHoi = ma; b.textContent = 'Bấm lần nữa để bỏ'; b.classList.add('hlDo'); setTimeout(() => { if(boHoi === ma){ boHoi = ''; ve(); } }, 4000); return; }
+    boHoi = ''; S.anh = S.anh.filter(a => a.ma !== ma); luu(); ve(); toast('Đã bỏ ảnh khỏi tiến độ (gói dạy máy vẫn còn trong Gói dạy máy).', 4000); return; }
+  switch(b.id){
+    case 'hlMauKhacOk': { const v = mauGon(el('hlMauKhac').value); if(!v){ toast('Gõ tên màu trước rồi bấm Chọn.'); el('hlMauKhac').focus(); return; } chonNhom(v); return; }
+    case 'hlDaDoc': di('chup'); return;
+    case 'hlChupNut': inCam.click(); return;
+    case 'hlChonNut': inPick.click(); return;
+    case 'hlSangSua': sangSua(); return;
+    case 'hlGhiDe': ghiDe(); return;
+    case 'hlNutLoi': di('loiDs'); return;
+    case 'hlNutGoi': moGoi(); return;
+    case 'hlXuatGoi': moGoi(); return;
+    case 'hlXuatCsv': xuatCsv(); return;
+    case 'hlMoDem': try{ location.href = location.pathname + '?dem=1'; }catch(e){} return;
+  }
+});
+sec.addEventListener('input', ev => { if(ev.target.id === 'hlGcChung'){ S.gcChung = ev.target.value.slice(0, 3000); luu(); } });
+sec.addEventListener('keydown', ev => { if(ev.target.id === 'hlMauKhac' && ev.key === 'Enter'){ ev.preventDefault(); el('hlMauKhacOk').click(); } });
+function chonNhom(g){ const m = S.cur.muc;
+  if(m === 'M1'){ g = mauGon(g); if(!g) return; if(S.chon.M1.indexOf(g) < 0) S.chon.M1.push(g); }
+  di('doc', m, String(g)); }
+async function moGoi(){ show('dm'); try{ await DMT.dmMan(); }catch(e){ console.error(e); } }
+function xuatCsv(){
+  const R = [['Mục', 'Nhóm', 'Thời gian', 'Mã gói', 'Tên gáo', 'Ống', 'Số anh nhập', 'Số máy chấm', 'Chưa sửa được', 'Ghi chú']];
+  if(S.gcChung.trim()) R.push(['Chung', '', '', '', '', '', '', '', '', S.gcChung.trim()]);
+  for(const a of S.anh){ const d = new Date(a.t).toLocaleString('vi-VN');
+    if(a.gcAnh) R.push([MUC[a.muc].ngan, tenNhom(a.muc, a.nhom), d, a.ma, a.ten || '', 'cả ảnh', '', '', '', a.gcAnh]);
+    for(const o of a.gcOng || []) R.push([MUC[a.muc].ngan, tenNhom(a.muc, a.nhom), d, a.ma, a.ten || '', '#' + o.id, o.n, o.c, o.ks ? 'có' : '', o.gc || '']); }
+  const csv = '﻿' + R.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const d = new Date(), ten = `LOI-HUAN-LUYEN_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.csv`;
+  let f = null; try{ f = new File([csv], ten, { type: 'text/csv' }); }catch(e){}
+  if(f && navigator.canShare && navigator.share){ let ok = false; try{ ok = navigator.canShare({ files: [f] }); }catch(e){}
+    if(ok){ navigator.share({ files: [f], title: 'Lỗi huấn luyện Đếm Tinh' }).then(() => toast('Đã đưa bảng lỗi sang bảng chia sẻ.')).catch(e => { if(!(e && e.name === 'AbortError')) toast('Không mở được bảng chia sẻ – thử lại.', 5000); }); return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  toast('Đã tải bảng lỗi (CSV) về máy.', 4000);
+}
+
+/* ---------- tự kiểm ảnh ---------- */
+async function docExif(file){
+  try{ if(/hei[cf]/i.test(file.type || '') || /\.hei[cf]$/i.test(file.name || '')) return { heic: true };
+    const u = new Uint8Array(await file.slice(0, 262144).arrayBuffer()); if(u[0] !== 0xFF || u[1] !== 0xD8) return null;
+    let i = 2; while(i + 4 < u.length){ if(u[i] !== 0xFF) return null; const mk = u[i + 1], len = (u[i + 2] << 8) | u[i + 3];
+      if(mk === 0xE1 && u[i + 4] === 0x45 && u[i + 5] === 0x78 && u[i + 6] === 0x69 && u[i + 7] === 0x66){
+        const t = i + 10, le = u[t] === 0x49, dv = new DataView(u.buffer, u.byteOffset + t, Math.min(len - 8, u.length - t));
+        const g16 = o => dv.getUint16(o, le), g32 = o => dv.getUint32(o, le), R = {};
+        const chuoi = (o, n) => { let s = ''; for(let k = 0; k < n && o + k < dv.byteLength; k++){ const c = dv.getUint8(o + k); if(!c) break; s += String.fromCharCode(c); } return s.trim(); };
+        const doc = (ifd, can) => { const n = g16(ifd); for(let k = 0; k < n; k++){ const e = ifd + 2 + k * 12, tag = g16(e), cnt = g32(e + 4), vo = cnt > 4 ? g32(e + 8) : e + 8;
+            if(can[tag]) R[can[tag]] = can[tag] === 'exif' ? g32(e + 8) : chuoi(vo, cnt); } };
+        doc(g32(4), { 0x010F: 'make', 0x0110: 'model', 0x8769: 'exif' });
+        if(R.exif){ try{ doc(R.exif, { 0x9003: 'luc' }); }catch(e){} delete R.exif; }
+        return R; }
+      if(mk === 0xDA) return null; i += 2 + len; }
+  }catch(e){}
+  return null;
+}
+function sangGao(){            // độ sáng trung bình + tỷ lệ điểm cháy trắng (≥250) trong vòng gáo, trên ảnh 640 px
+  const D = OG.small, k = OG.k, G = OG.gao; if(!D || !G) return null; const W = D.width, H = D.height, cx = G.x * k, cy = G.y * k, r = G.r * k * .95;
+  let s = 0, n = 0, chay = 0;
+  for(let y = Math.max(0, Math.floor(cy - r)); y < Math.min(H, Math.ceil(cy + r)); y += 2) for(let x = Math.max(0, Math.floor(cx - r)); x < Math.min(W, Math.ceil(cx + r)); x += 2){
+    if((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue; const i = (y * W + x) * 4, L = D.data[i] * .299 + D.data[i + 1] * .587 + D.data[i + 2] * .114; s += L; n++; if(L >= 250) chay++; }
+  return n ? { tb: s / n, chay: chay / n } : null;
+}
+const HOP = { 'trắng': ['trắng', 'xám/tối'], 'xanh dương': ['xanh dương', 'xám/tối', 'tím/hồng'], 'nâu cafe': ['nâu', 'đỏ', 'xám/tối'], 'cam': ['cam', 'đỏ'], 'vàng': ['vàng', 'xanh lá'] };      // máy gọi màu theo tenMau() của ong.js
+const loaiLoi = t => /mờ/i.test(t) ? 'mo' : /cắt/i.test(t) ? 'cat' : /Không thấy gáo/i.test(t) ? 'khongGao' : /Không thấy ống/i.test(t) ? 'khongOng' : /xa quá/i.test(t) ? 'xa' : 'khac';
+async function choMoHinh(){ for(let i = 0; i < 240 && !session; i++){ busy(true, 'Đang chờ tải xong mô hình đếm…'); await sleep(500); } }
+async function nhanAnh(file){
+  if(!file) return;
+  if(!session){ await choMoHinh(); busy(false); if(!session){ toast('Mô hình đếm chưa tải được – kiểm tra mạng rồi thử lại.', 6000); return; } }
+  KIEM.loi = []; KIEM.canh = []; KIEM.dat = []; KIEM.ghiDe = []; KIEM.mauMay = ''; KIEM.file = file;
+  S.cur.buoc = 'kiem'; S.cur.loi = []; S.cur.ghiDeDa = []; S.cur.goc = false; S.cur.mauMay = ''; luu();
+  MODE.m = 'tube'; syncModeUI(); ongSyncHome(); el('inTubeExp').value = ''; el('inTubeCap').value = '25';
+  const ex = await docExif(file);
+  await ongMo(file);
+  hienHL(); sec.innerHTML = '<div class="hlCard"><h2>App đang kiểm ảnh…</h2></div>';
+  if(!OG.img){ ketLoi([{ k: 'khac', t: 'Không mở được ảnh này. Chụp lại hoặc chọn ảnh khác.' }]); return; }
+  await kiemAnh(file, ex);
+}
+async function kiemAnh(file, ex){
+  const m = S.cur.muc, g = S.cur.nhom, L = [], C = [], D = [];
+  const W0 = DM.W0 || OG.img.width, H0 = DM.H0 || OG.img.height, dai = Math.max(W0, H0);
+  const tenNen = /whatsapp|zalo|messenger|^IMG-\d{8}-WA|^received_|^FB_IMG|^Screenshot|ảnh chụp màn hình/i.test(file.name || '');
+  if(dai < 2000) L.push({ k: 'nen', t: `Ảnh nhỏ / đã bị nén: ${W0}×${H0} điểm ảnh (ảnh gốc iPhone khoảng 4032×3024). Ảnh gửi qua Zalo, WhatsApp, Messenger bị nén làm máy học sai. Bấm <b>Chụp lại</b> (chụp ngay trong app) hoặc chọn ảnh GỐC trong Ảnh.` });
+  else if(tenNen) L.push({ k: 'nen', t: `Tên tệp cho thấy ảnh đã qua ứng dụng nhắn tin / chụp màn hình (${esc(file.name)}). Dùng ảnh GỐC chụp từ máy ảnh.` });
+  else if(!ex || (!ex.make && !ex.heic)) L.push({ k: 'nen', ghiDe: true, ngan: 'không có EXIF máy ảnh', t: `Ảnh đủ cỡ (${W0}×${H0}) nhưng <b>không có thông tin máy ảnh (EXIF)</b> – thường là ảnh đã qua Zalo / WhatsApp / Messenger / chỉnh sửa, hoặc đã bị phóng to. Bấm <b>Chụp lại</b> trong app. Nếu anh chắc đây là ảnh chụp thẳng từ iPhone: bấm nút đỏ ở cuối.` });
+  else{ S.cur.goc = true; } if(!L.length && S.cur.goc) D.push(`Ảnh gốc: ${W0}×${H0} điểm ảnh${ex.make ? ` · máy ảnh ${esc(ex.make)} ${esc(ex.model || '')}` : ' · HEIC'}`);
+  const B = ongKiem();
+  for(const t of B) L.push({ k: loaiLoi(t), t: esc(t.replace(/ \(nếu máy khoanh sai vòng gáo[^)]*\)/, '').replace(/, hoặc kéo vòng gáo cho đúng rồi bấm "Khoanh lại ống"/, '')) });
+  if(!OG.loiKhoanh){ const sg = sangGao();
+    if(sg){ if(sg.tb < 55) L.push({ k: 'toi', t: `Ảnh tối quá (độ sáng trong gáo ${Math.round(sg.tb)}, cần từ 55). Bật thêm đèn hoặc ra chỗ sáng hơn, không rọi thẳng vào nitơ.` });
+      else if(sg.chay > 0.10) L.push({ k: 'loa', t: `Ảnh bị lóa: ${Math.round(sg.chay * 100)}% mặt gáo cháy trắng (cần dưới 10%). Đổi góc đèn, tránh đèn rọi thẳng / phản chiếu.` });
+      else D.push(`Độ sáng ổn (${Math.round(sg.tb)}), không lóa (${(sg.chay * 100).toFixed(1)}% cháy trắng)`); }
+    if(!B.some(t => /mờ/i.test(t))) D.push(`Độ nét ${OG.sharp.toFixed(1)} (cần từ ${TB.minSharp})`);
+    if(!B.length) D.push(`Thấy và khoanh được gáo · máy thấy <b>${OG.ong.length}</b> ống`); }
+  if(m === 'M2' && !OG.loiKhoanh && OG.ong.length < ONG_DAY) L.push({ k: 'voi', ghiDe: true, ngan: `máy chỉ thấy ${OG.ong.length} ống`, t: `Mục này cần gáo ĐẦY: máy chỉ thấy <b>${OG.ong.length}</b> ống (cần từ ${ONG_DAY}). Chụp gáo đầy (36–40 ống). Nếu gáo đầy thật mà máy khoanh sót ống: bấm nút đỏ ở cuối, rồi tự thêm ống ở bước kiểm.` });
+  if(L.some(x => !x.ghiDe)){ ketLoi(L); return; }      // lỗi chắc chắn (mờ, tối, nén…): chặn ngay. Lỗi 'máy có thể nhận sai' (ghiDe): vẫn đếm để kiểm tiếp, báo gộp ở cuối
+  // đạt phần ảnh: máy tự đếm luôn để kiểm màu và cho anh soát
+  await ongDem();
+  if(OG.phase === 'ketqua'){
+    const T = ongTong(); D.push(`Máy đã đếm: <b>${T.tong}</b> cọng trong ${OG.ong.length} ống (ống chắc đủ 25: ${T.xanh} · khác 25: ${T.do} · chưa chắc: ${T.vang})`);
+    const dem = {}; let n = 0; for(const o of OG.ong){ if(!o.dots || tubeCount(o) < 3) continue; dem[o.mau] = (dem[o.mau] || 0) + 1; n++; }
+    const top = Object.keys(dem).sort((a, b) => dem[b] - dem[a]); KIEM.mauMay = top[0] || ''; S.cur.mauMay = KIEM.mauMay;
+    const moTa = top.slice(0, 3).map(k => `${k} ${dem[k]} ống`).join(', ');
+    if(m === 'M1'){ const hop = HOP[g];
+      if(hop && n >= 4){ const ok = top.filter(k => hop.indexOf(k) >= 0).reduce((s, k) => s + dem[k], 0) / n;
+        if(ok >= 0.5) D.push(`Màu máy thấy: ${esc(moTa)} – hợp màu anh chọn (${esc(g)})`);
+        else if(g === 'trắng') C.push(`Máy chưa chắc màu: máy thấy ${esc(moTa)}. Cọng trắng máy còn thấy yếu – anh nhìn ảnh, đúng gáo cọng trắng thì cứ tiếp tục.`);
+        else { L.push({ k: 'mau', ghiDe: true, t: `Anh chọn màu <b>${esc(g)}</b> nhưng máy thấy: <b>${esc(moTa)}</b>. Chụp đúng gáo cọng ${esc(g)} (gáo chỉ một màu). Nếu ảnh đúng màu mà máy nhận sai: bấm nút đỏ ở cuối.`, ngan: `chọn ${g}, máy thấy ${moTa}` }); } }
+      else if(hop) C.push(`Máy chưa chắc màu (máy nhận được quá ít cọng: ${n} ống). Anh tự xem màu ở bước kiểm.`);
+      else C.push(`Màu "${esc(g)}" máy chưa có mẫu để so – anh tự xem màu ở bước kiểm.`); }
+    else if(moTa) D.push(`Màu máy thấy: ${esc(moTa)} (anh chọn màu ở bước kiểm)`);
+  } else if(OG.chanSau){
+    C.push('<b>Máy chưa chắc:</b> máy không nhận ra cọng trong ống (thường là màu cọng máy chưa học – trắng, xanh dương, nâu). Ảnh rõ, đúng gáo thì vẫn dùng được: ở bước kiểm anh nhập số ống, tổng cọng, màu rồi XÁC NHẬN – gói kiểu này chỉ có ảnh, vòng ống và số anh nhập. Ảnh nhòe / khói thì chụp lại.');
+  } else C.push('Máy chưa đếm được (có vòng ống chồng nhau – viền đỏ). Ở bước kiểm: kéo tách hoặc xóa vòng thừa rồi bấm <b>Đếm cọng từng ống</b>.');
+  if(L.length){ ketLoi(L); return; }
+  ketDat(D, C);
+}
+function ketLoi(L){ KIEM.loi = L; S.cur.loi = L; S.cur.buoc = 'loi'; luu();
+  KIEM.giu = L.every(x => x.ghiDe) && !!OG.img;      // lỗi có thể "vẫn dùng": giữ ảnh đang mở
+  if(!KIEM.giu && OG.img){ dongAnh(); }
+  hienHL(); ve(); }
+function dongAnh(){ const b = S.cur.buoc; try{ ongDong(); }catch(e){ console.error(e); } S.cur.buoc = b; luu(); }
+function ketDat(D, C){ KIEM.dat = D; KIEM.canh = C; S.cur.canh = C; S.cur.buoc = 'dat'; luu(); hienHL(); ve(); }
+function ghiDe(){ if(!OG.img){ toast('Ảnh đã đóng – chụp lại.'); di('chup'); return; }
+  const L = (S.cur.loi || []).filter(x => x.ghiDe); S.cur.ghiDeDa = L.map(x => x.k);
+  const gc = 'Anh xác nhận ảnh đúng, máy báo sai: ' + L.map(x => x.ngan || x.k).join('; ');
+  KIEM.ghiDeGc = gc; KIEM.canh = ['Anh đã chọn "vẫn dùng" – lý do máy báo đã tự ghi vào ghi chú ảnh.'];
+  if(OG.phase !== 'ketqua' && !OG.chanSau){ ongDem().then(() => { KIEM.dat = []; sangSua(); }); return; }
+  KIEM.dat = []; sangSua(); }
+
+/* ---------- bước anh kiểm, sửa, xác nhận (dùng màn đếm theo ống + Dạy máy có sẵn) ---------- */
+const bar = document.createElement('div'); bar.className = 'card hidden'; bar.id = 'hlBarOng';
+const xn = document.createElement('div'); xn.className = 'card hidden'; xn.id = 'hlXN';
+const ongSec = el('ong'); ongSec.insertBefore(bar, ongSec.firstChild); ongSec.insertBefore(xn, el('ongNote'));
+xn.innerHTML = `<b style="font-size:18px">Ghi chú lỗi cho ảnh này</b> <span class="hint">(máy sai gì – gõ tự do, tự lưu. Lỗi của từng ống: chạm ống → ô "Ghi chú ống này")</span>
+  <textarea id="hlGcAnh" maxlength="2000" placeholder="vd: máy khoanh sót 2 ống ở mép; cọng trắng máy không chấm…"></textarea>
+  <div id="hlXNLoi"></div>
+  <button type="button" class="big-btn" id="hlXNNut" style="margin-top:10px;min-height:56px;font-size:19px">XÁC NHẬN ĐÚNG</button>
+  <p class="hint" id="hlXNTt">Bấm khi gáo, ống, chấm, số ống, tổng cọng, màu đều đúng. Ảnh chỉ được tính và dùng dạy máy sau khi anh xác nhận.</p>
+  <div class="row"><button type="button" id="hlXNBo" style="flex:1;min-height:48px">Bỏ ảnh này, chụp lại</button><button type="button" id="hlXNDs" style="flex:1;min-height:48px">Về danh sách mục</button></div>`;
+el('hlGcAnh').addEventListener('input', e => { const t = el('dmGc'); t.value = e.target.value; t.dispatchEvent(new Event('input')); });
+el('hlGcAnh').addEventListener('blur', () => { const t = el('dmGc'); t.dispatchEvent(new Event('blur')); });
+function veBar(){
+  const dang = S.cur.buoc === 'sua' && !!OG.img; bar.classList.toggle('hidden', !dang); xn.classList.toggle('hidden', !dang); if(!dang){ document.documentElement.classList.remove('hlKD'); return; }
+  const m = S.cur.muc, g = S.cur.nhom, kq = OG.phase === 'ketqua';
+  bar.innerHTML = `<b class="t">HUẤN LUYỆN · ${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</b> <span class="hint">(đã đạt ${datCua(m, g)} / cần ${canNhom(m, g)})</span>
+  <div style="margin-top:4px"><b>Anh kiểm và sửa:</b> 1) <b>vòng gáo</b>${kq ? ' (bấm "Sửa vòng ống" → "Vòng gáo")' : ' (nút "Vòng gáo")'} · 2) <b>vòng từng ống</b> (Kéo ống / Thêm / Xóa) · 3) <b>chấm cọng</b>: chạm từng ống đỏ/vàng, chạm chấm để bỏ, chạm chỗ trống để thêm · 4) ô DẠY MÁY: <b>số ống, tổng cọng, màu</b>${m === 'M3' ? ` · 5) <b>chạm ống lệch → nhập ${esc(g)}</b>` : ''} · cuối trang: <b>ghi chú lỗi</b> → <b>XÁC NHẬN ĐÚNG</b>.</div>` +
+    (S.cur.canh && S.cur.canh.length ? S.cur.canh.map(t => `<div class="warnbox">⚠ ${t}</div>`).join('') : '') +
+    (!kq && !OG.chanSau ? `<div class="warnbox">Máy chưa đếm cọng: sửa vòng xong bấm <b>Đếm cọng từng ống</b>.</div>` : '');
+  const t = el('hlGcAnh'); if(document.activeElement !== t) t.value = DM.in.gc || '';
+  const kdOk = !kq && !!OG.chanSau && ongKiem().length === 1; document.documentElement.classList.toggle('hlKD', kdOk);      // máy không nhận ra cọng (màu chưa học): ẩn chữ đỏ "Chụp lại" của màn đếm, nói rõ vẫn dùng được
+  if(kdOk){ const hh = el('ongHead'); if(hh) hh.innerHTML = '<span style="font-size:22px;color:#b98a00">Máy chưa chắc – anh kiểm, nhập số</span>'; }
+  if(S.cur.goc) el('ong').querySelectorAll('.warnbox').forEach(w => { if(/đã bị nén|Ảnh nhỏ\/đã nén/.test(w.textContent)) w.style.display = 'none'; });      // ảnh đã qua kiểm ẢNH GỐC (EXIF): bỏ lời báo "nén" theo cỡ ống của màn đếm (ngưỡng ước lượng, chưa đo trên ảnh gốc)
+  if(kdOk) bar.insertAdjacentHTML('beforeend', `<div class="warnbox"><b>Máy chưa đếm được cọng ở ảnh này</b> (màu máy chưa học). Ảnh rõ, đúng gáo thì <b>VẪN DÙNG ĐƯỢC</b>: kiểm vòng gáo, vòng ống cho đúng, nhập số ống, tổng cọng, màu ở ô DẠY MÁY rồi bấm <b>XÁC NHẬN ĐÚNG</b>. Ảnh nhòe / khói thì bấm "Bỏ ảnh này, chụp lại".</div>`);
+}
+const ongCapNhat1 = ongCapNhat;
+let phaTruoc = '';
+ongCapNhat = function(){ ongCapNhat1(); try{ if(OG.phase !== phaTruoc){ phaTruoc = OG.phase; el('hlXNLoi').innerHTML = ''; } veBar(); }catch(e){ console.error(e); } };
+function sangSua(){
+  if(!OG.img){ di('chup'); return; }
+  const m = S.cur.muc, g = S.cur.nhom;
+  DM.in.ten = DM.in.ten || '';
+  if(m === 'M1'){ DM.in.mau = [{ mau: mauDM(g), n: '' }]; if(mauDM(g) === 'khác' && !DM.in.ten) DM.in.ten = 'màu ' + g; }
+  else if(KIEM.mauMay && !DM.in.mau.some(x => x.mau)){ const mm = mauDM(KIEM.mauMay); if(mm !== 'khác') DM.in.mau = [{ mau: mm, n: '' }]; }
+  if(KIEM.ghiDeGc){ DM.in.gc = (DM.in.gc ? DM.in.gc + '\n' : '') + KIEM.ghiDeGc; KIEM.ghiDeGc = ''; }
+  if(KIEM.canh.length) S.cur.canh = KIEM.canh.slice(); else S.cur.canh = [];
+  DMT.ganIn(); S.cur.buoc = 'sua'; luu();
+  sec.classList.add('hidden'); show0('ong'); ongTool(OG.phase === 'ketqua' ? 'xem' : 'ong'); ongCapNhat(); window.scrollTo(0, 0);
+  toast('Tới lượt anh kiểm và sửa. Xong bấm XÁC NHẬN ĐÚNG ở cuối trang.', 2200);
+}
+function hienLoiXN(L){ el('hlXNLoi').innerHTML = L.length ? `<div class="hlLoi"><b>CHƯA XÁC NHẬN:</b><br>${L.join('<br>')}</div>` : ''; if(L.length) el('hlXNLoi').scrollIntoView({ block: 'center' }); }
+let xnLech = '';
+el('hlXNNut').onclick = async () => {
+  const m = S.cur.muc, g = S.cur.nhom, L = [];
+  const kd = OG.phase !== 'ketqua';
+  if(kd && !(OG.chanSau && ongKiem().length === 1)) L.push('Máy chưa đếm cọng: bấm <b>Đếm cọng từng ống</b> trước (sửa vòng ống nếu đang có viền đỏ).');
+  const MN = DM.in.mau.map(x => x.mau).filter(Boolean);
+  if(m === 'M1' && MN.indexOf(mauDM(g)) < 0) L.push(`Mục này đang huấn luyện cọng <b>${esc(g)}</b> nhưng ô Màu cọng đang là <b>${esc(MN.join(', ') || 'chưa chọn')}</b>. Nếu gáo đúng là màu khác: về mục 1 chọn màu đó.`);
+  if(m === 'M1' && MN.length > 1) L.push('Mục 1 chỉ dùng gáo <b>một màu</b>. Gáo nhiều màu: bỏ bớt dòng màu, hoặc chụp gáo khác.');
+  const S1 = parseInt(DM.in.soOng, 10);
+  if(m === 'M2'){ if(!(S1 >= ONG_DAY)) L.push(`Mục gáo đầy: <b>số ống</b> anh nhập phải từ ${ONG_DAY} (đang là ${esc(DM.in.soOng || 'trống')}).`);
+    const lech = OG.ong.filter(o => o.dmN != null && o.dmN !== (OG.cap || 25)); if(lech.length) L.push(`Có ${lech.length} ống anh nhập khác 25 (#${lech.map(o => o.id).join(', #')}). Gáo có ống lệch thì dùng cho <b>mục 3</b>, không phải mục gáo đầy.`); }
+  if(m === 'M3' && !OG.ong.some(o => o.dmN === parseInt(g, 10))) L.push(`Chưa có ống nào anh nhập số thật <b>${esc(g)}</b>. Chạm vào ống lệch → ô <b>"Số THẬT của ống này"</b> → nhập ${esc(g)}.`);
+  if(L.length){ hienLoiXN(L); return; }
+  const K0 = DMT.cham(kd);
+  if(!kd && K0.lech.length && xnLech !== DMT.ky()){ xnLech = DMT.ky(); hienLoiXN([`Còn <b>${K0.lech.length} ống lệch chưa sửa</b> (#${K0.lech.map(o => o.id).join(', #')}): số chấm khác số anh nhập. Ống lệch chưa sửa sẽ <b>KHÔNG dùng để dạy máy</b>. Chạm từng ống để sửa chấm, hoặc bấm <b>"Chưa sửa được"</b> + ghi chú.`, `Muốn xác nhận luôn ảnh này: bấm <b>XÁC NHẬN ĐÚNG</b> lần nữa.`]); return; }
+  hienLoiXN([]);
+  const t0 = Date.now(); DM.nhac = '';
+  await DMT.dmLuu(kd);
+  if(!(DM.luuLuc >= t0) || DM.kyLuu !== DMT.ky()){ el('hlXNLoi').innerHTML = `<div class="hlLoi">${DM.nhac || '<b>CHƯA XÁC NHẬN</b> – xem ô <b>DẠY MÁY</b> phía trên, sửa rồi bấm lại.'}</div>`; el('hlXNLoi').scrollIntoView({ block: 'center' }); return; }
+  // đã lưu gói: ghi tiến độ
+  const K = DMT.cham(kd), A = { ma: DM.ma, muc: m, nhom: g, t: DM.luuLuc, ten: DM.in.ten.trim(), kd, ong: K.n, khop: K.khopMay, soOng: parseInt(DM.in.soOng, 10) || null, tong: parseInt(DM.in.tong, 10),
+    mau: DM.in.mau.map(x => x.mau).filter(Boolean).join(', '), gcAnh: String(DM.in.gc || '').trim().slice(0, 2000), canh: (S.cur.canh || []).map(x => String(x).replace(/<[^>]+>/g, '')),
+    gcOng: OG.ong.filter(o => (o.dmGc && o.dmGc.trim()) || o.dmKS).map(o => ({ id: o.id, c: o.dots ? tubeCount(o) : 0, n: o.dmN != null ? o.dmN : (OG.cap || 25), gc: String(o.dmGc || '').trim().slice(0, 1000), ks: !!o.dmKS })) };
+  if(m === 'M3') A.ongLech = OG.ong.filter(o => o.dmN != null && o.dmN !== (OG.cap || 25)).map(o => ({ id: o.id, n: o.dmN, may: o.nMay != null ? o.nMay : (o.dots ? tubeCount(o) : 0), kq: o.dots ? tubeKq(o) : '' }));
+  A.gcN = (A.gcAnh ? 1 : 0) + A.gcOng.length;
+  const xongTruoc = datCua(m, g) >= canNhom(m, g);
+  S.anh = S.anh.filter(a => a.ma !== A.ma); S.anh.push(A); luu();
+  const dat = datCua(m, g), can = canNhom(m, g);
+  S.cur.buoc = (dat >= can && !xongTruoc) ? 'xong' : 'chup'; S.cur.canh = []; luu();
+  try{ ongDong(); }catch(e){ console.error(e); }
+  S.cur.buoc = (dat >= can && !xongTruoc) ? 'xong' : 'chup'; luu(); hienHL(); ve();
+  toast(`Đã XÁC NHẬN: ${tenNhom(m, g)} – đã đạt ${dat} / cần ${can} ảnh.${S.cur.buoc === 'chup' ? ' Chụp ảnh kế.' : ''}`, 4500);
+};
+let xnBo = 0;
+el('hlXNBo').onclick = ev => { if(Date.now() - xnBo > 4000){ xnBo = Date.now(); ev.currentTarget.textContent = 'Bấm lần nữa: bỏ ảnh, chụp lại'; setTimeout(() => { el('hlXNBo').textContent = 'Bỏ ảnh này, chụp lại'; }, 4000); return; }
+  xnBo = 0; el('hlXNBo').textContent = 'Bỏ ảnh này, chụp lại'; S.cur.buoc = 'chup'; luu(); try{ ongDong(); }catch(e){} S.cur.buoc = 'chup'; luu(); hienHL(); ve(); };
+let xnDs = 0;
+el('hlXNDs').onclick = ev => { if(Date.now() - xnDs > 4000){ xnDs = Date.now(); ev.currentTarget.textContent = 'Ảnh CHƯA xác nhận – bấm nữa để về'; setTimeout(() => { el('hlXNDs').textContent = 'Về danh sách mục'; }, 4000); return; }
+  xnDs = 0; el('hlXNDs').textContent = 'Về danh sách mục'; S.cur.buoc = 'ds'; luu(); try{ ongDong(); }catch(e){} S.cur.buoc = 'ds'; luu(); hienHL(); ve(); };
+
+/* gói dạy máy mang theo thông tin huấn luyện */
+window.__hlMeta = () => S.cur.muc ? { ban: HL_BAN, muc: S.cur.muc, ten_muc: MUC[S.cur.muc].ten, nhom: S.cur.nhom, mau_anh_chon: S.cur.muc === 'M1' ? S.cur.nhom : '', so_lech: S.cur.muc === 'M3' ? parseInt(S.cur.nhom, 10) : null,
+  app_canh_bao: (S.cur.canh || []).map(x => String(x).replace(/<[^>]+>/g, '')), anh_nguoi_ghi_de: S.cur.ghiDeDa || [], loi_chung: String(S.gcChung || '').trim().slice(0, 3000) } : null;
+
+inCam.onchange = inPick.onchange = e => { const f = (e.target.files || [])[0]; e.target.value = ''; if(f) nhanAnh(f); };
+
+/* ---------- khởi động ---------- */
+try{ if(window.__hd && !el('hdDlg').classList.contains('hidden')) window.__hd.dong(); }catch(e){}
+window.__hl = { S: () => S, ban: HL_BAN, ve, docExif, xongMuc, datCua, nhomMuc };
+(async () => {
+  if(S.cur.buoc === 'sua' || S.cur.buoc === 'dat' || (S.cur.buoc === 'loi' && (S.cur.loi || []).every(x => x.ghiDe) && (S.cur.loi || []).length)){
+    let tt = null, anh = null; try{ tt = await DMT.khoLay('nhap', 'tt'); anh = await DMT.khoLay('nhap', 'anh'); }catch(e){}
+    if(tt && anh && S.cur.buoc !== 'loi'){ const b = S.cur.buoc; S.cur.buoc = 'sua'; luu(); await DMT.khoiPhuc(tt, anh);
+      if(OG.img){ S.cur.buoc = 'sua'; luu(); sec.classList.add('hidden'); show0('ong'); ongCapNhat(); toast('Đã mở lại ảnh đang kiểm dở.', 3500); return; }
+      S.cur.buoc = b; }
+    S.cur.buoc = S.cur.muc && S.cur.nhom ? 'chup' : 'ds'; luu();
+  }
+  if(S.cur.buoc === 'kiem') { S.cur.buoc = S.cur.nhom ? 'chup' : 'ds'; luu(); }
+  if(S.cur.buoc === 'loi' && OG.img == null && (S.cur.loi || []).every(x => x.ghiDe) && (S.cur.loi || []).length){ S.cur.buoc = 'chup'; luu(); }
+  hienHL(); ve();
+  try{ await DMT.dmDem(); if(S.cur.buoc === 'ds') ve(); }catch(e){}
+})();
+})();
+
+</script>
+<!-- HL-END -->
 </body>
 </html>
