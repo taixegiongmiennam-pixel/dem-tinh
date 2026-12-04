@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-0312a</title>
+<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-0412b</title>
 <meta name="description" content="Đếm cọng tinh trong cốc bằng camera, chạy ngay trên điện thoại">
 <meta name="theme-color" content="#16502e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -84,11 +84,19 @@ main{max-width:720px;margin:0 auto;padding:14px 16px 140px}
 .spinner{width:42px;height:42px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 12px}
 @keyframes sp{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-size:15px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+/* DM-0412b N1 + bất biến BB44 (toi-uu/kiem/kiem_loi_nhe_0412b.py): mọi nút / ô bấm cao >= 44 px trên iPhone 390×844 */
+button,select,textarea,input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]){min-height:44px}
+label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:44px;display:inline-flex;align-items:center;gap:6px}
+/* DM-0412b N6: nút đầu trang luôn 1 dòng ở 390 px; dòng phiên bản dưới chữ "Đếm Tinh" được xuống dòng thay cho nút */
+header{gap:6px}
+header h1{min-width:0}
+header h1 small{white-space:normal!important}
+header button{white-space:nowrap;flex:none;padding:7px 9px;min-height:44px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-0312a</small></h1>
+  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-0412b</small></h1>
   <button id="btnList" type="button" class="hidden">Danh sách</button>
   <button id="btnHistory" type="button">Lịch sử</button>
 </header>
@@ -1587,7 +1595,7 @@ loadModel();
    Định dạng gói: day-may\DINH-DANG-GOI.md (bản 2 – có ghi chú từng ống, ghi chú ảnh, ống "chưa sửa được"). Không gửi dữ liệu đi đâu ngoài file người dùng tự xuất. */
 (function(){
 'use strict';
-const DM_BAN = 'DM-0312a';
+const DM_BAN = 'DM-0412b';
 const NUT = () => window.__hlOn ? 'XÁC NHẬN ĐÚNG' : 'Lưu';                                  // trang Huấn luyện (huan-luyen/ma/hl.js) dùng nút XÁC NHẬN ĐÚNG thay nút Lưu gói
 const NUT_KD = () => window.__hlOn ? 'XÁC NHẬN ĐÚNG (cuối trang)' : 'Lưu gói: MÁY KHÔNG ĐẾM ĐƯỢC';
 const MAUS = ['trắng', 'vàng', 'cam', 'đỏ', 'xanh lá', 'xanh dương', 'nâu cafe', 'khác'];
@@ -1858,6 +1866,10 @@ function dungMeta(ma, luc, buf, sha, kd, maCu){
   try{ const hl = window.__hlMeta && window.__hlMeta(); if(hl) meta.huan_luyen = hl; }catch(e){}      // trang Huấn luyện: gói ghi mục / nhóm huấn luyện
   return { meta, K };
 }
+function canhSo(kd){      // "số chưa tự khớp" (dùng chung với hl.js để gộp lời nhắc – LOI-NHE-0412, trước đây nằm trong dmLuu)
+  const S = so(DM.in.soOng), T = so(DM.in.tong), K = cham(kd === true), canh = [];
+  if(!K.khopSoOng) canh.push(`số ống nhập ${S} ≠ ${K.n} vòng ống`); if(!K.khopTongOng) canh.push(`tổng nhập ${T} ≠ cộng số từng ống ${K.tongOngNhap}`);
+  return { canh, khoa: canh.join('|') }; }
 async function dmLuu(kd){
   kd = kd === true;
   if(!DM.on || !OG.img || !DM.file) return;
@@ -1874,8 +1886,7 @@ async function dmLuu(kd){
   const hienNhac = () => { dmVe(); const el = $('dmNhac'); (el || $('dmCard')).scrollIntoView({ block: 'center' }); };
   if(loi.length){ DM.nhac = '<b>CHƯA LƯU.</b> ' + loi.join(' '); hienNhac(); return; }
   if(kd && DM.kdHoi !== ky()){ DM.kdHoi = ky(); DM.nhac = `<b>CHƯA LƯU – anh xem lại ảnh:</b> ảnh có <b>RÕ NÉT</b>, không khói, nhìn thấy từng đầu cọng không? Ảnh nhòe/khói thì máy cũng "không đếm được" – ảnh như vậy <b>không dạy được, hãy chụp lại</b>. Ảnh rõ thì <b>bấm nút ${NUT()} lần nữa</b>.`; hienNhac(); return; }
-  const canh = []; if(!K.khopSoOng) canh.push(`số ống nhập ${S} ≠ ${K.n} vòng ống`); if(!K.khopTongOng) canh.push(`tổng nhập ${T} ≠ cộng số từng ống ${K.tongOngNhap}`);
-  const khoa = canh.join('|');
+  const { canh, khoa } = canhSo(kd);
   if(canh.length && DM.nhacKhoa !== khoa){ DM.nhacKhoa = khoa; DM.nhac = `<b>CHƯA LƯU – số chưa tự khớp:</b> ${canh.join('; ')}. Nên sửa cho khớp (gói không khớp thì máy tính chỉ dùng được các ống anh đã sửa chấm). <b>Bấm nút ${NUT()} lần nữa nếu vẫn muốn lưu.</b>`; hienNhac(); return; }
   busy(true, 'Đang lưu gói dạy máy…'); await sleep(20);
   try{
@@ -2052,7 +2063,7 @@ const btnPick0 = $('btnPick').textContent;
 function dmHome(){
   $('dmToggle').textContent = DM.on ? 'DẠY MÁY: ĐANG BẬT (chạm để tắt)' : 'Bật chế độ DẠY MÁY';
   $('dmToggle').classList.toggle('primary', DM.on); $('dmHome').classList.toggle('hidden', !DM.on);
-  const hd = document.querySelector('header h1 small'); if(hd){ hd.textContent = hd.textContent.replace(/ · BẬT$/, '') + (DM.on ? ' · BẬT' : ''); }
+  // DM-0412b N6: bỏ chữ "· BẬT" tự thêm vào tiêu đề (không giải thích, làm đầu trang chật) – trạng thái Dạy máy đã ghi trên nút dmToggle
   const rx = $('inTubeExp').closest('.row'); if(rx) rx.classList.toggle('hidden', DM.on);          // Dạy máy có ô "Số ống" riêng – ẩn ô "Số ống theo sổ" cho khỏi nhầm
   $('btnPick').textContent = DM.on && MODE.m === 'tube' ? 'Chọn ảnh có sẵn (Dạy máy: MỘT ảnh, một gáo)' : btnPick0;
   if(DM.on){ dmDem(); veDo(); }
@@ -2063,7 +2074,7 @@ $('dmBtnDiem').onclick = async () => { show('dm'); await dmMan(); $('dmDiemCard'
 $('dmBack').onclick = () => show('home');
 window.addEventListener('pagehide', () => { if(DM.on && OG.img && DM.file){ clearTimeout(nhapT); nhapLuu(); } });
 document.addEventListener('visibilitychange', () => { if(document.hidden && DM.on && OG.img && DM.file){ clearTimeout(nhapT); nhapLuu(); } });
-window.__dmThu = { zipStore, crc32, cham, dungMeta, dmMan, khoHet, fileCua, ky, sauLuu, coGc, ban: DM_BAN, dmLuu, ganIn, khoLay, khoiPhuc, dmDem, dmVe };
+window.__dmThu = { zipStore, crc32, cham, dungMeta, dmMan, khoHet, fileCua, ky, sauLuu, coGc, ban: DM_BAN, dmLuu, ganIn, khoLay, khoGhi, khoiPhuc, dmDem, dmVe, canhSo };
 if(DM.on){ MODE.m = 'tube'; syncModeUI(); ongSyncHome(); }      // đang bật Dạy máy: mở lại trang là vào thẳng chế độ đếm theo ống, thấy ngay số gói chưa xuất và gáo làm dở
 document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', dmHome));
 ganIn(); dmHome();
@@ -2074,7 +2085,7 @@ ganIn(); dmHome();
 <!-- HD-BEGIN: hướng dẫn + việc cần làm (nguồn: huong-dan/ma/hd.js, hd.css, app/nhiem-vu.json) -->
 <style>
 header h1 small{display:block;line-height:1.15;margin-top:1px}
-header #btnHD{background:#fff;color:var(--brand);font-weight:700;min-height:40px}
+header #btnHD{background:#fff;color:var(--brand);font-weight:700;min-height:44px}
 #hdDlg{position:fixed;inset:0;z-index:18;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;font-size:17px;line-height:1.5;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
 html.hdMo,html.hdMo body{overflow:hidden}
 #hdDlg .hdDau{position:sticky;top:0;z-index:2;background:var(--bg)}
@@ -2115,8 +2126,9 @@ html.hdMo,html.hdMo body{overflow:hidden}
 #hdDlg .hdDoS{font-size:19px;font-weight:800;margin:3px 0}
 #hdDlg .hdDo.chua .hdDoS{color:#d23b3b}
 #hdDlg .hdDoM{margin-top:4px;font-size:16px}
+html.hlOn #tdHD{display:none!important}
 </style>
-<script type="application/json" id="hdData">{"phien_ban":"NV-3011c","cap_nhat":"30/11/2026","ghi_chu_dau":"Không ai hứa được đúng 100% chỉ bằng một tấm ảnh. Đường tới gần 100% là: (1) máy học thêm ảnh gốc của mình để đếm đúng hơn, (2) anh soát mọi ống VÀNG/ĐỎ, (3) đối chiếu sổ nhập – xuất. Các số dưới đây là số ĐO THẬT đã có; ô nào chưa đo ghi \"chưa đo\". Mục tiêu là mục tiêu, không phải lời hứa.","viec_anh":[{"id":"A1","nhom":"Gáo cọng TRẮNG (khó nhất hiện nay)","can":30,"dem":{"mau":"trắng"},"don_vi":"ảnh","lam":"Chụp 30 ảnh gáo cọng trắng (nhiều gáo khác nhau, mỗi gáo 2–3 ảnh). Chọn \"Đếm theo ống (gáo)\" → bật Dạy máy → chụp → nhập số ống, tổng cọng, màu trắng → sửa chấm ống lệch → Lưu gói.","vi_sao":"Máy hiện chỉ thấy khoảng 35–65% cọng trắng (gáo 5T: 346–653 / 1000, đo 30/11). Phải có ảnh gốc cọng trắng để máy học lại.","dau_tien":"Làm trước: 3 ảnh để biết ảnh gốc có tách được cọng trắng không."},{"id":"A2","nhom":"Gáo cọng XANH DƯƠNG","can":20,"dem":{"mau":"xanh dương"},"don_vi":"ảnh","lam":"Chụp 20 ảnh gáo cọng xanh dương, nhập màu \"xanh dương\".","vi_sao":"Gáo 4T (xanh dương) máy đang chặn, chưa đưa ra số."},{"id":"A3","nhom":"Gáo cọng NÂU CAFE","can":20,"dem":{"mau":"nâu cafe"},"don_vi":"ảnh","lam":"Chụp 20 ảnh gáo cọng nâu cafe, nhập màu \"nâu cafe\".","vi_sao":"Máy chưa học cọng nâu; gáo 6T (có nâu) ra số thấp, toàn ống vàng."},{"id":"A4","nhom":"Gáo cọng CAM / VÀNG (đối chứng)","can":10,"dem":{"mau":["cam","vàng"]},"don_vi":"ảnh","lam":"Chụp 10 ảnh gáo cam hoặc vàng bằng ảnh GỐC (không qua Zalo/WhatsApp).","vi_sao":"Để biết ảnh gốc tốt hơn ảnh nén bao nhiêu, và để máy học xong không kém đi ở màu đang đếm tốt."},{"id":"A5","nhom":"Gáo đầy thật, ống đủ 25 (đã đếm tay)","can":15,"dem":{"day":30},"don_vi":"ảnh","lam":"5 gáo đầy (36–40 ống như 3T, 5T), mỗi gáo 3 ảnh. Số ống và tổng cọng phải là số ĐÃ ĐẾM TAY. Máy chỉ tính gói có ≥ 30 ống và không ống nào được nhập số khác số chuẩn (25).","vi_sao":"Đo bước khoanh gáo, khoanh ống trên ảnh gốc; đo cỡ ảnh cần; đo thời gian."},{"id":"A6","nhom":"Ống LỆCH 23 cọng","can":12,"dem":{"lech":[23]},"don_vi":"lượt ống","lam":"Trong một gáo 10–15 ống, cố ý để vài ống 23 cọng (còn lại 25). Chạm từng ống lệch trên app, nhập số thật 23. Xếp lại đổi chỗ 3 lần, mỗi lần 3 ảnh.","vi_sao":"Đây là chỉ tiêu chính: máy có BỎ SÓT ống thiếu không. Hiện CHƯA ĐO được vì chưa có ảnh ống lệch có đáp án."},{"id":"A7","nhom":"Ống LỆCH 24 cọng","can":12,"dem":{"lech":[24]},"don_vi":"lượt ống","lam":"Như trên, ống 24 cọng. Nhập số thật 24 cho đúng ống."},{"id":"A8","nhom":"Ống LỆCH 26 cọng","can":12,"dem":{"lech":[26]},"don_vi":"lượt ống","lam":"Như trên, ống 26 cọng (thừa 1)."},{"id":"A9","nhom":"Ống LỆCH 27 cọng","can":12,"dem":{"lech":[27]},"don_vi":"lượt ống","lam":"Như trên, ống 27 cọng (thừa 2).","vi_sao":"Đủ 48 lượt ống lệch thì mới nói được \"máy bỏ sót dưới khoảng 7%\". Chỉ 12 lượt thì chỉ nói được \"dưới khoảng 25%\"."},{"id":"A10","nhom":"Ánh sáng khác nhau","can":9,"dem":null,"don_vi":"ảnh","lam":"Cùng một gáo, chụp 3 kiểu sáng × 3 ảnh: (1) sáng trời trong nhà, (2) đèn điện trên đầu, (3) đèn pin chiếu xiên một bên. Ghi kiểu sáng vào ô ghi chú chung.","vi_sao":"Biết kiểu sáng nào đếm tốt nhất để ghi vào hướng dẫn chụp; đèn xiên có thể giúp cọng trắng."},{"id":"A11","nhom":"Ảnh khó","can":10,"dem":null,"don_vi":"ảnh","lam":"Ảnh có khói nitơ, ống nghiêng, gáo nhiều màu, ống rỗng. Ghi rõ cái khó vào ghi chú chung. Ống máy làm sai mà sửa không được → bấm \"Chưa sửa được – xem ghi chú\" và gõ máy sai gì.","vi_sao":"Gáo 1T, 2T, 6T (nhiều màu, ống nghiêng) máy chưa đếm được; cần ảnh gốc và ghi chú để biết sửa chỗ nào."},{"id":"A12","nhom":"Thử trên iPhone và báo lại","can":1,"dem":null,"don_vi":"lần","lam":"Mở trang thử trên iPhone, đếm 1 gáo từ đầu đến cuối, bấm giờ: máy chạy mấy giây, soát hết mấy phút. Chụp màn hình chỗ nào khó dùng gửi chat Kỹ thuật.","vi_sao":"Thời gian và cảm giác dùng trên iPhone thật CHƯA ĐO."}],"cach_dem_tay":["Đổ cọng của một ống ra khay khô, lạnh (làm nhanh, cọng không được ra khỏi nitơ lâu – nên dùng cọng hỏng/cọng mẫu cho bộ ống lệch).","Đếm theo nhóm 5, gạt từng nhóm sang một bên; đếm 2 lần, hai lần phải ra cùng số.","Ống lệch: đánh dấu vị trí ống trong gáo (vẽ sơ đồ hoặc nhớ thứ tự), rồi trên app chạm đúng ống đó và nhập số thật.","Gáo nhiều màu: đếm riêng từng màu, nhập từng màu bằng nút \"+ Thêm màu\"."],"cach_gui":["Mỗi ảnh: màn hình đầu → chọn \"Đếm theo ống (gáo)\" → bật chế độ DẠY MÁY → chụp → nhập tên gáo, số ống, tổng cọng, màu → Đếm → sửa chấm ống lệch → Lưu gói dạy máy.","Cuối buổi: màn hình đầu → chọn \"Đếm theo ống (gáo)\" → bật chế độ DẠY MÁY → nút \"Gói dạy máy\" → Xuất → bảng chia sẻ của iPhone → chọn Google Drive → tài khoản mail \"taixe\" → thư mục DEM-TINH-DAY-MAY.","Ảnh phải là ảnh GỐC chụp trong app hoặc chọn từ Ảnh của iPhone. KHÔNG gửi qua Zalo, WhatsApp, Messenger (ảnh bị nén, máy học sai).","Gửi xong nhắn chat Kỹ thuật: \"đã gửi N gói\"."],"viec_may":[{"id":"M1","viec":"Nhận gói dạy máy từ Drive, đọc ghi chú","bat_dau":"Khi có ít nhất 1 gói thật trong Drive DEM-TINH-DAY-MAY (26/11: chưa có gói thật nào về máy tính).","cach_do":"Chạy công cụ nhận gói → bảng GHI-CHU-TU-GOI: số gói đọc được, các ống \"chưa sửa được\" và vì sao."},{"id":"M2","viec":"Đo cỡ ảnh cần (ảnh gốc khác ảnh nén bao nhiêu)","bat_dau":"Khi đủ việc A5 (15 ảnh gáo đầy) hoặc ít nhất 3 ảnh gốc mỗi màu.","cach_do":"Thu nhỏ dần ảnh gốc đến khi máy đếm sai → chốt cỡ đầu cọng / đường kính ống tối thiểu (ước lượng hiện nay: đầu cọng ≥ 50 điểm ảnh, ống ≥ 280)."},{"id":"M3","viec":"Học thêm mô hình trên Colab (trắng, xanh dương, nâu, nhiều màu)","bat_dau":"Khi mỗi màu khó có khoảng 30 ảnh gốc qua Dạy máy (ước lượng; tổng ~150–200 ảnh). Có thể cần anh bấm chạy Colab tài khoản taixe.","cach_do":"Thi trên bộ ảnh để riêng (máy chưa học) + bộ B04 cũ. Chỉ đề nghị đưa vào app khi tốt hơn mô hình cũ ở MỌI màu. Anh gõ \"phát hành\" mới lên app chính."},{"id":"M4","viec":"Kiểm định lại sau mỗi lần học / mỗi bản app","bat_dau":"Sau mỗi lần học thêm hoặc sửa cách đếm.","cach_do":"Đo: bỏ sót ống lệch, báo nhầm ống đủ, tỷ lệ ống vàng, % ảnh khoanh đúng số ống, thời gian; so với bảng \"Độ chính xác hiện tại\" – không được kém đi."},{"id":"M5","viec":"Sửa: gáo 5T sót 1–5 ống ở chỗ khói / chói","bat_dau":"Đã biết từ 24/11 (19/20 ảnh 5T đủ 40 ống). Làm khi có ảnh gốc 5T.","cach_do":"% ảnh 5T ra đủ 40 ống trước khi người sửa: hiện 19/20 → mục tiêu 20/20."},{"id":"M6","viec":"Sửa: ngón tay / vật che gáo chưa được cảnh báo","bat_dau":"Đã biết (5T ảnh 6). Làm cùng M5.","cach_do":"Ảnh có tay che phải hiện \"Chụp lại\" kèm lý do."},{"id":"M7","viec":"Sửa: máy không tự khoanh ống RỖNG (phải thêm vòng bằng tay)","bat_dau":"Khi có ảnh gáo có ống rỗng (việc A11).","cach_do":"Số ống rỗng máy tự khoanh ÷ số ống rỗng thật."},{"id":"M8","viec":"Sửa: vòng gáo thường ôm sát ống, ít khi bám đúng mép gáo nhựa","bat_dau":"Khi có ảnh gốc gáo đầy (A5).","cach_do":"So vòng gáo máy với mép gáo thật trên ảnh gốc (hiện chưa có số đúng để đo)."},{"id":"M9","viec":"Sửa: gáo nhiều màu, ống nghiêng (1T, 4T bị chặn; 2T, 6T ra thấp)","bat_dau":"Sau M3 (máy học được màu) + ảnh khó A11.","cach_do":"Đếm được và có số trên các gáo 1T, 2T, 4T, 6T; % ống vàng giảm."},{"id":"M10","viec":"Chặn nốt ảnh mờ nhẹ (14/15 ảnh xấu đã bị chặn)","bat_dau":"Bất cứ lúc nào; cần thêm ảnh mờ thật.","cach_do":"Bộ 15 ảnh xấu: 15/15 bị chặn, không chặn nhầm ảnh tốt."},{"id":"M11","viec":"Đo trên iPhone thật: thời gian, thao tác kéo bằng ngón tay","bat_dau":"Khi anh làm việc A12.","cach_do":"Máy chạy ≤ 60 giây/gáo, cả soát ≤ 3 phút (mục tiêu). Bộ thử tự động hiện kéo bằng chuột, chưa phải ngón tay."},{"id":"M12","viec":"Chạy song song với đếm tay 2–4 tuần trước khi dùng thay","bat_dau":"Sau khi app chính có đếm theo ống (anh gõ \"phát hành\").","cach_do":"Ghi mọi lần app lệch sổ; mọi ống lệch app tô XANH là lỗi bỏ sót phải báo ngay."}],"do_chinh_xac":[{"buoc":"1. Khoanh gáo","so_do":"Tìm đúng gáo 28/28 ảnh","tren":"28 ảnh nén WhatsApp (8 gáo 3T + 20 gáo 5T)","ngay":"23/11","muc_tieu":"100% ảnh gốc; vòng bám đúng mép gáo nhựa (chưa đo được)"},{"buoc":"2. Khoanh ống – cọng cam (3T)","so_do":"8/8 ảnh ra đủ 36 ống","tren":"8 ảnh","ngay":"24/11","muc_tieu":"Giữ 100%"},{"buoc":"2. Khoanh ống – cọng trắng (5T)","so_do":"19/20 ảnh ra đủ 40 ống","tren":"20 ảnh","ngay":"24/11","muc_tieu":"≥ 95% ảnh đúng số ống trước khi sửa; còn lại sửa ≤ 2 lần chạm"},{"buoc":"2. Khoanh ống – gáo nhiều màu, ống nghiêng (1T, 2T, 4T, 6T)","so_do":"Chỉ khoanh được ống đứng; 1T, 4T bị chặn","tren":"36 ảnh","ngay":"24/11","muc_tieu":"Chưa đặt – chờ ảnh gốc"},{"buoc":"3. Đếm cọng cam (3T) – từng ống","so_do":"73% ống ra đúng 25; 96% lệch ≤ 1 cọng","tren":"288 ống, 8 ảnh nén","ngay":"23/11","muc_tieu":"Sai ≤ 1 cọng/ống ở ≥ 99% ống; ống nào máy không chắc phải VÀNG để người soát"},{"buoc":"3. Đếm cọng cam (3T) – cả gáo","so_do":"Tổng 882–906 / 900 (lệch ≤ 2%; đo lại 30/11: 882–905); ống XANH 4–25/36","tren":"8 ảnh","ngay":"24/11, đo lại 30/11","muc_tieu":"Tổng đúng sau khi soát; ống vàng ≤ 20%"},{"buoc":"3. Đếm cọng trắng (5T)","so_do":"Máy chỉ thấy 346–653 / 1000 (24/11: 350–635); 0 ống xanh","tren":"19 ảnh","ngay":"24/11, đo lại 30/11","muc_tieu":"Sau khi học ảnh gốc: như cọng cam"},{"buoc":"3. Cọng xanh dương, nâu, gáo nhiều màu","so_do":"Chưa đo được – máy chưa đếm ra số (1T, 4T bị chặn; 2T, 6T toàn ống vàng)","tren":"36 ảnh","ngay":"24/11","muc_tieu":"Chưa đặt – chờ học thêm"},{"buoc":"Bắt ống lệch 23/24/26/27","so_do":"chưa đo","tren":"chưa có ảnh ống lệch có đáp án","ngay":"–","muc_tieu":"0 ống lệch bị tô XANH trên bộ thử ≥ 48 lượt ống lệch"},{"buoc":"Báo nhầm (ống đủ 25 bị tô ĐỎ)","so_do":"0 ống đỏ oan","tren":"3 ảnh minh họa 3T","ngay":"23/11","muc_tieu":"≤ 5% ống đủ"},{"buoc":"Chặn ảnh xấu (mờ, cắt, không có gáo)","so_do":"14/15 ảnh bị chặn \"Chụp lại\"","tren":"15 ảnh xấu","ngay":"24/11","muc_tieu":"15/15"},{"buoc":"Chế độ cũ: cọng rời","so_do":"Sai trung bình 5,2%; cốc ≤ 200 cọng: lệch ≤ 2 cọng ở 75% cốc","tren":"68 ảnh công khai","ngay":"21/11","muc_tieu":"–"},{"buoc":"Chế độ cũ: ống chia cốc","so_do":"Máy tự đếm 703; sau khi người soát: 825 (đúng)","tren":"1 ảnh, 33 cốc × 25","ngay":"21/11","muc_tieu":"–"},{"buoc":"Thời gian đếm","so_do":"4,5–20 giây/gáo trên máy thử; trên iPhone chưa đo","tren":"máy tính giả lập iPhone","ngay":"24/11","muc_tieu":"≤ 60 giây máy chạy; ≤ 3 phút cả soát"},{"buoc":"Trên iPhone thật","so_do":"chưa đo","tren":"–","ngay":"–","muc_tieu":"Đo bằng việc A12"}]}</script>
+<script type="application/json" id="hdData">{"phien_ban":"NV-0412b","cap_nhat":"04/12/2026","ghi_chu_dau":"Không ai hứa được đúng 100% chỉ bằng một tấm ảnh. Máy đếm đúng hơn khi: (1) học thêm ảnh GỐC của mình qua 3 mục Huấn luyện, (2) anh soát mọi ống VÀNG/ĐỎ, (3) đối chiếu sổ nhập – xuất. Tab \"Độ chính xác\" chỉ ghi số đã đo thật; chỗ chưa đo ghi \"chưa đo\". Mục tiêu là mục tiêu, không phải lời hứa.","viec_anh":[{"id":"A1","nhom":"Mục 1 · Gáo cọng TRẮNG (khó nhất hiện nay)","can":30,"hl":["M1","trắng"],"don_vi":"ảnh","lam":"Huấn luyện → Mục 1 → chọn màu \"trắng\". Chụp nhiều gáo khác nhau, mỗi gáo 2–3 ảnh, gáo chỉ một màu.","vi_sao":"Máy hiện chỉ thấy 346–653 / 1000 cọng trắng (gáo 5T, ảnh nén, đo 30/11). Cần ảnh gốc cọng trắng để máy học lại.","dau_tien":"3 ảnh đầu để biết ảnh gốc có tách được cọng trắng không."},{"id":"A2","nhom":"Mục 1 · Gáo cọng XANH DƯƠNG","can":20,"hl":["M1","xanh dương"],"don_vi":"ảnh","lam":"Huấn luyện → Mục 1 → chọn màu \"xanh dương\".","vi_sao":"Gáo 4T (xanh dương) máy đang chặn, chưa đưa ra số."},{"id":"A3","nhom":"Mục 1 · Gáo cọng NÂU CAFE","can":20,"hl":["M1","nâu cafe"],"don_vi":"ảnh","lam":"Huấn luyện → Mục 1 → chọn màu \"nâu cafe\".","vi_sao":"Máy chưa học cọng nâu; gáo 6T (có nâu) ra số thấp, toàn ống vàng."},{"id":"A4","nhom":"Mục 1 · Gáo cọng CAM (đối chứng)","can":10,"hl":["M1","cam"],"don_vi":"ảnh","lam":"Huấn luyện → Mục 1 → chọn màu \"cam\". Ảnh GỐC, không qua Zalo/WhatsApp.","vi_sao":"Để biết ảnh gốc tốt hơn ảnh nén bao nhiêu, và máy học xong không kém đi ở màu đang đếm tốt."},{"id":"A5","nhom":"Mục 1 · Gáo cọng VÀNG (đối chứng)","can":10,"hl":["M1","vàng"],"don_vi":"ảnh","lam":"Huấn luyện → Mục 1 → chọn màu \"vàng\".","vi_sao":"Như cọng cam."},{"id":"A6","nhom":"Mục 2 · Gáo đầy, ống đủ 25 (đã đếm tay)","can":15,"hl":["M2","day"],"don_vi":"ảnh","lam":"Huấn luyện → Mục 2. 5 gáo đầy (36–40 ống như 3T, 5T), mỗi gáo 3 ảnh. Số ống và tổng cọng phải là số ĐÃ ĐẾM TAY. Mọi ống phải đủ số chuẩn (số liều mỗi ống đầy, mặc định 25); app chỉ nhận gáo máy thấy từ 30 ống.","vi_sao":"Đo bước khoanh gáo, khoanh ống trên ảnh gốc; đo cỡ ảnh cần; đo thời gian."},{"id":"A7","nhom":"Mục 3 · Ống LỆCH 22 cọng","can":12,"hl":["M3","22"],"don_vi":"lượt","lam":"Huấn luyện → Mục 3 → số 22. Gáo đầy, một ống rút / thêm cho đúng 22 cọng; sau khi máy đếm, chạm đúng ống đó và nhập số thật 22. Mỗi lượt đổi chỗ ống lệch.","vi_sao":"Đây là chỉ tiêu chính: máy có BỎ SÓT ống lệch không. Hiện CHƯA ĐO được vì chưa có ảnh ống lệch có đáp án."},{"id":"A8","nhom":"Mục 3 · Ống LỆCH 23 cọng","can":12,"hl":["M3","23"],"don_vi":"lượt","lam":"Huấn luyện → Mục 3 → số 23. Gáo đầy, một ống rút / thêm cho đúng 23 cọng; sau khi máy đếm, chạm đúng ống đó và nhập số thật 23. Mỗi lượt đổi chỗ ống lệch."},{"id":"A9","nhom":"Mục 3 · Ống LỆCH 24 cọng","can":12,"hl":["M3","24"],"don_vi":"lượt","lam":"Huấn luyện → Mục 3 → số 24. Gáo đầy, một ống rút / thêm cho đúng 24 cọng; sau khi máy đếm, chạm đúng ống đó và nhập số thật 24. Mỗi lượt đổi chỗ ống lệch."},{"id":"A10","nhom":"Mục 3 · Ống LỆCH 26 cọng","can":12,"hl":["M3","26"],"don_vi":"lượt","lam":"Huấn luyện → Mục 3 → số 26. Gáo đầy, một ống rút / thêm cho đúng 26 cọng; sau khi máy đếm, chạm đúng ống đó và nhập số thật 26. Mỗi lượt đổi chỗ ống lệch."},{"id":"A11","nhom":"Mục 3 · Ống LỆCH 27 cọng","can":12,"hl":["M3","27"],"don_vi":"lượt","lam":"Huấn luyện → Mục 3 → số 27. Gáo đầy, một ống rút / thêm cho đúng 27 cọng; sau khi máy đếm, chạm đúng ống đó và nhập số thật 27. Mỗi lượt đổi chỗ ống lệch."},{"id":"A12","nhom":"Ánh sáng khác nhau","can":9,"don_vi":"ảnh","lam":"Cùng một gáo, chụp 3 kiểu sáng × 3 ảnh: (1) sáng trời trong nhà, (2) đèn điện trên đầu, (3) đèn pin chiếu xiên một bên. Ghi kiểu sáng vào ô ghi chú chung.","vi_sao":"Biết kiểu sáng nào đếm tốt nhất để ghi vào hướng dẫn chụp; đèn xiên có thể giúp cọng trắng."},{"id":"A13","nhom":"Ảnh khó","can":10,"don_vi":"ảnh","lam":"Ảnh có khói nitơ, ống nghiêng, gáo nhiều màu, ống rỗng: chụp trong Huấn luyện như thường, ghi rõ cái khó vào ô ghi chú. Ống máy làm sai mà sửa không được → bấm \"Chưa sửa được – xem ghi chú\" và gõ máy sai gì.","vi_sao":"Gáo 1T, 2T, 6T (nhiều màu, ống nghiêng) máy chưa đếm được; cần ảnh gốc và ghi chú để biết sửa chỗ nào."},{"id":"A14","nhom":"Thử trên iPhone và báo lại","can":1,"don_vi":"lần","lam":"Mở trang thử trên iPhone, đếm 1 gáo từ đầu đến cuối, bấm giờ: máy chạy mấy giây, soát hết mấy phút. Chụp màn hình chỗ nào khó dùng gửi chat Kỹ thuật.","vi_sao":"Thời gian và cảm giác dùng trên iPhone thật CHƯA ĐO."}],"cach_dem_tay":["Đổ cọng của một ống ra khay khô, lạnh (làm nhanh, cọng không được ra khỏi nitơ lâu – nên dùng cọng hỏng/cọng mẫu cho bộ ống lệch).","Đếm theo nhóm 5, gạt từng nhóm sang một bên; đếm 2 lần, hai lần phải ra cùng số.","Ống lệch: đánh dấu vị trí ống trong gáo (vẽ sơ đồ hoặc nhớ thứ tự), rồi trên app chạm đúng ống đó và nhập số thật.","Gáo nhiều màu: đếm riêng từng màu, nhập từng màu bằng nút \"+ Thêm màu\"."],"cach_gui":["Mỗi ảnh: Trang thử mở ra là màn Huấn luyện → chọn mục → đọc hướng dẫn → chụp → app tự kiểm ảnh → anh kiểm, sửa chấm, ghi chú → XÁC NHẬN ĐÚNG. Ảnh đã xác nhận tự lưu thành gói dạy máy trong máy.","Cuối buổi: màn Huấn luyện → nút \"Gói dạy máy\" → Xuất → bảng chia sẻ của iPhone → chọn Google Drive → tài khoản mail \"taixe\" → thư mục DEM-TINH-DAY-MAY.","Ảnh phải là ảnh GỐC chụp trong app hoặc chọn từ Ảnh của iPhone. KHÔNG gửi qua Zalo, WhatsApp, Messenger (ảnh bị nén, máy học sai).","Gửi xong nhắn chat Kỹ thuật: \"đã gửi N gói\"."],"viec_may":[{"id":"M1","viec":"Nhận gói dạy máy từ Drive, đọc ghi chú","bat_dau":"Khi có ít nhất 1 gói thật trong Drive DEM-TINH-DAY-MAY.","cach_do":"Chạy công cụ nhận gói → bảng GHI-CHU-TU-GOI: số gói đọc được, các ống \"chưa sửa được\" và vì sao."},{"id":"M2","viec":"Đo cỡ ảnh cần (ảnh gốc khác ảnh nén bao nhiêu)","bat_dau":"Khi đủ Mục 2 (15 ảnh gáo đầy) hoặc ít nhất 3 ảnh gốc mỗi màu.","cach_do":"Thu nhỏ dần ảnh gốc đến khi máy đếm sai → chốt cỡ đầu cọng / đường kính ống tối thiểu (ước lượng hiện nay: đầu cọng ≥ 50 điểm ảnh, ống ≥ 280)."},{"id":"M3","viec":"Học thêm mô hình trên Colab (trắng, xanh dương, nâu, nhiều màu)","bat_dau":"Khi mỗi màu khó có khoảng 30 ảnh gốc qua Huấn luyện (ước lượng; tổng ~150–200 ảnh). Có thể cần anh bấm chạy Colab tài khoản taixe.","cach_do":"Thi trên bộ ảnh để riêng (máy chưa học) + bộ B04 cũ. Chỉ đề nghị đưa vào app khi tốt hơn mô hình cũ ở MỌI màu. Anh gõ \"phát hành\" mới lên app chính."},{"id":"M4","viec":"Kiểm định lại sau mỗi lần học / mỗi bản app","bat_dau":"Sau mỗi lần học thêm hoặc sửa cách đếm.","cach_do":"Đo: bỏ sót ống lệch, báo nhầm ống đủ, tỷ lệ ống vàng, % ảnh khoanh đúng số ống, thời gian; so với bảng \"Độ chính xác hiện tại\" – không được kém đi."},{"id":"M5","viec":"Sửa: gáo 5T sót 1–5 ống ở chỗ khói / chói","bat_dau":"Đã biết từ 24/11 (19/20 ảnh 5T đủ 40 ống). Làm khi có ảnh gốc 5T.","cach_do":"% ảnh 5T ra đủ 40 ống trước khi người sửa: hiện 19/20 → mục tiêu 20/20."},{"id":"M6","viec":"Sửa: ngón tay / vật che gáo chưa được cảnh báo","bat_dau":"Đã biết (5T ảnh 6). Làm cùng M5.","cach_do":"Ảnh có tay che phải hiện \"Chụp lại\" kèm lý do."},{"id":"M7","viec":"Sửa: máy không tự khoanh ống RỖNG (phải thêm vòng bằng tay)","bat_dau":"Khi có ảnh gáo có ống rỗng (việc A13).","cach_do":"Số ống rỗng máy tự khoanh ÷ số ống rỗng thật."},{"id":"M8","viec":"Sửa: vòng gáo thường ôm sát ống, ít khi bám đúng mép gáo nhựa","bat_dau":"Khi có ảnh gốc gáo đầy (Mục 2).","cach_do":"So vòng gáo máy với mép gáo thật trên ảnh gốc (hiện chưa có số đúng để đo)."},{"id":"M9","viec":"Sửa: gáo nhiều màu, ống nghiêng (1T, 4T bị chặn; 2T, 6T ra thấp)","bat_dau":"Sau M3 (máy học được màu) + ảnh khó A13.","cach_do":"Đếm được và có số trên các gáo 1T, 2T, 4T, 6T; % ống vàng giảm."},{"id":"M10","viec":"Chặn nốt ảnh mờ nhẹ (14/15 ảnh xấu đã bị chặn)","bat_dau":"Bất cứ lúc nào; cần thêm ảnh mờ thật.","cach_do":"Bộ 15 ảnh xấu: 15/15 bị chặn, không chặn nhầm ảnh tốt."},{"id":"M11","viec":"Đo trên iPhone thật: thời gian, thao tác kéo bằng ngón tay","bat_dau":"Khi anh làm việc A14.","cach_do":"Máy chạy ≤ 60 giây/gáo, cả soát ≤ 3 phút (mục tiêu). Bộ thử tự động hiện kéo bằng chuột, chưa phải ngón tay."},{"id":"M12","viec":"Chạy song song với đếm tay 2–4 tuần trước khi dùng thay","bat_dau":"Sau khi app chính có đếm theo ống (anh gõ \"phát hành\").","cach_do":"Ghi mọi lần app lệch sổ; mọi ống lệch app tô XANH là lỗi bỏ sót phải báo ngay."}],"do_chinh_xac":[{"buoc":"1. Khoanh gáo","so_do":"Tìm đúng gáo 28/28 ảnh","tren":"28 ảnh nén WhatsApp (8 gáo 3T + 20 gáo 5T)","ngay":"23/11","muc_tieu":"100% ảnh gốc; vòng bám đúng mép gáo nhựa (chưa đo được)"},{"buoc":"2. Khoanh ống – cọng cam (3T)","so_do":"8/8 ảnh ra đủ 36 ống","tren":"8 ảnh","ngay":"24/11","muc_tieu":"Giữ 100%"},{"buoc":"2. Khoanh ống – cọng trắng (5T)","so_do":"19/20 ảnh ra đủ 40 ống","tren":"20 ảnh","ngay":"24/11","muc_tieu":"≥ 95% ảnh đúng số ống trước khi sửa; còn lại sửa ≤ 2 lần chạm"},{"buoc":"2. Khoanh ống – gáo nhiều màu, ống nghiêng (1T, 2T, 4T, 6T)","so_do":"Chỉ khoanh được ống đứng; 1T, 4T bị chặn","tren":"36 ảnh","ngay":"24/11","muc_tieu":"Chưa đặt – chờ ảnh gốc"},{"buoc":"3. Đếm cọng cam (3T) – từng ống","so_do":"73% ống ra đúng 25; 96% lệch ≤ 1 cọng","tren":"288 ống, 8 ảnh nén","ngay":"23/11","muc_tieu":"Sai ≤ 1 cọng/ống ở ≥ 99% ống; ống nào máy không chắc phải VÀNG để người soát"},{"buoc":"3. Đếm cọng cam (3T) – cả gáo","so_do":"Tổng 882–906 / 900 (lệch ≤ 2%; đo lại 30/11: 882–905); ống XANH 4–25/36","tren":"8 ảnh","ngay":"24/11, đo lại 30/11","muc_tieu":"Tổng đúng sau khi soát; ống vàng ≤ 20%"},{"buoc":"3. Đếm cọng trắng (5T)","so_do":"Máy chỉ thấy 346–653 / 1000 (24/11: 350–635); 0 ống xanh","tren":"19 ảnh","ngay":"24/11, đo lại 30/11","muc_tieu":"Sau khi học ảnh gốc: như cọng cam"},{"buoc":"3. Cọng xanh dương, nâu, gáo nhiều màu","so_do":"Chưa đo được – máy chưa đếm ra số (1T, 4T bị chặn; 2T, 6T toàn ống vàng)","tren":"36 ảnh","ngay":"24/11","muc_tieu":"Chưa đặt – chờ học thêm"},{"buoc":"Bắt ống lệch 23/24/26/27","so_do":"chưa đo","tren":"chưa có ảnh ống lệch có đáp án","ngay":"–","muc_tieu":"0 ống lệch bị tô XANH trên bộ thử ≥ 48 lượt ống lệch"},{"buoc":"Báo nhầm (ống đủ 25 bị tô ĐỎ)","so_do":"0 ống đỏ oan","tren":"3 ảnh minh họa 3T","ngay":"23/11","muc_tieu":"≤ 5% ống đủ"},{"buoc":"Chặn ảnh xấu (mờ, cắt, không có gáo)","so_do":"14/15 ảnh bị chặn \"Chụp lại\"","tren":"15 ảnh xấu","ngay":"24/11","muc_tieu":"15/15"},{"buoc":"Chế độ cũ: cọng rời","so_do":"Sai trung bình 5,2%; cốc ≤ 200 cọng: lệch ≤ 2 cọng ở 75% cốc","tren":"68 ảnh công khai","ngay":"21/11","muc_tieu":"–"},{"buoc":"Chế độ cũ: ống chia cốc","so_do":"Máy tự đếm 703; sau khi người soát: 825 (đúng)","tren":"1 ảnh, 33 cốc × 25","ngay":"21/11","muc_tieu":"–"},{"buoc":"Thời gian đếm","so_do":"4,5–20 giây/gáo trên máy thử; trên iPhone chưa đo","tren":"máy tính giả lập iPhone","ngay":"24/11","muc_tieu":"≤ 60 giây máy chạy; ≤ 3 phút cả soát"},{"buoc":"Trên iPhone thật","so_do":"chưa đo","tren":"–","ngay":"–","muc_tieu":"Đo bằng việc A14"}]}</script>
 <script>
 /* ===== HƯỚNG DẪN + VIỆC CẦN LÀM ĐỂ MÁY ĐẾM ĐÚNG HƠN – gắn thêm vào trang thử thu-ong.html (không sửa mã đếm có sẵn) =====
    Nội dung nhiệm vụ / độ chính xác: app/nhiem-vu.json (được ráp vào trang trong thẻ <script id="hdData" type="application/json">).
@@ -2163,6 +2175,7 @@ const fig = (k, chu, dung) => `<figure class="hdFig ${dung === true ? 'hdD' : du
 
 /* ---------- nội dung thẻ "Cách dùng" ---------- */
 const CACH = `
+<div class="card hdC hdNen"><p><b>Đang ở màn Huấn luyện?</b> Làm lần lượt 3 mục trên màn: đọc → chụp → app tự kiểm → anh kiểm, sửa, ghi chú → XÁC NHẬN ĐÚNG. Xong cả 3 mục mới mở phần Đếm. Cần bao nhiêu ảnh mỗi mục: xem tab <b>Việc cần làm</b>. Các mục a–e dưới đây dùng chung cho cả Huấn luyện và phần Đếm.</p></div>
 <div class="card hdC"><h3>a. Chuẩn bị</h3>
 <ul>
 <li><b>Gáo nhựa</b> (trong cổ bình hoặc đặt trên nền tối, phẳng): không lẫn đồ khác. Ống đứng thẳng, không đè lên nhau.</li>
@@ -2201,8 +2214,9 @@ Sửa xong bấm <b>"Đếm cọng từng ống"</b>.</div></div>
 <div class="hdBuoc">${fig('b4', 'Một ống phóng to: mỗi cọng một chấm')}<div>
 <b>Soát một ống:</b> chạm vào ống → ảnh phóng to, mỗi cọng một chấm.<br>
 Chạm <b>chấm thừa</b> để bỏ; chạm <b>đầu cọng chưa có chấm</b> để thêm (chấm xanh dương). Số cọng của ống tự cập nhật.<br>
-Đúng rồi bấm nút <b>"Xác nhận ống này … cọng"</b> → ống thôi vàng. <b>"Ống sau ▶"</b> để sang ống kế.<br>
-Xong hết bấm <b>"Lưu kết quả"</b> (ghi mã gáo vào ô trước khi lưu).</div></div>
+Đúng rồi bấm nút <b>"Xác nhận ống này … cọng"</b> → ống thôi vàng và màn ống <b>tự đóng</b>; chạm ống kế tiếp trong danh sách "Cần xem". (Chưa muốn xác nhận thì dùng <b>"Ống sau ▶"</b> để xem ống kế.)<br>
+Xong hết bấm <b>"Lưu kết quả"</b> – khi bật Dạy máy nút này tên là <b>"Lưu vào lịch sử đếm"</b> (ghi mã gáo vào ô trước khi lưu).<br>
+Đang ở màn một ống mà cần xem lại hướng dẫn: bấm nút <b>"Hướng dẫn"</b> ngay trong màn ống.</div></div>
 </div>
 <div class="card hdC"><h3>d. Ghi chú, "Chưa sửa được", gói Dạy máy</h3>
 <ul>
@@ -2223,17 +2237,8 @@ async function demGoi(){
   let L = []; try{ L = await T.khoHet('goi') || []; }catch(e){ SO = { loi: 1 }; return; }
   SO = { L };
 }
-function dem(d){
-  if(!SO || SO.loi || !d) return null; let gui = 0, luu = 0;
-  for(const g of SO.L){ const m = g.meta || {}, nn = m.nguoi_nhap || {};
-    let n = 0;
-    if(d.tat_ca) n = 1;
-    else if(d.day){ const L = m.ong || [], c = nn.so_chuan || 25; n = (nn.so_ong || L.length) >= d.day && L.length && L.every(o => o.so_nguoi_nhap == null || o.so_nguoi_nhap === c) ? 1 : 0; }
-    else if(d.mau){ const A = [].concat(d.mau); n = (nn.mau || []).some(x => A.indexOf(x.mau) >= 0) ? 1 : 0; }
-    else if(d.lech){ n = (m.ong || []).filter(o => d.lech.indexOf(o.so_nguoi_nhap) >= 0).length; }
-    if(g.xuat) gui += n; else luu += n; }
-  return { gui, luu };
-}
+function hlDat(h){      // DM-0412b N3: số "đã đạt" = ảnh anh đã XÁC NHẬN ĐÚNG trong Huấn luyện (localStorage 'hl', cùng số với màn Huấn luyện)
+  const S = G.get('hl', null); if(!S || !Array.isArray(S.anh)) return 0; return S.anh.filter(a => a.muc === h[0] && String(a.nhom) === String(h[1])).length; }
 
 /* ---------- vẽ các thẻ ---------- */
 const xong = () => G.get('hdXong', {});
@@ -2245,10 +2250,11 @@ function veViec(){
   const nA = A.filter(v => X[v.id]).length, nM = M.filter(v => X[v.id]).length;
   let h = `<div class="card hdC hdNen"><p>${esc(NV.ghi_chu_dau)}</p><p class="hdNho">Bảng cập nhật ${esc(NV.cap_nhat)} · ${esc(NV.phien_ban)}. Ô "đã xong" chỉ lưu trên máy này.</p></div>`;
   h += `<h2 class="hdH2">VIỆC CỦA ANH <span id="hdTienA">${nA}/${A.length} xong</span></h2>`;
-  h += `<p class="hdNho" id="hdSoNguon">${!SO ? 'Đang đọc số gói trên máy này…' : SO.loi ? 'Chưa đọc được số gói Dạy máy trên máy này – đếm theo sổ tay.' : `Số "đã xuất" đếm từ ${SO.L.length} gói Dạy máy đang có trên MÁY NÀY. Gói đã bấm "Xóa khỏi máy các gói ĐÃ xuất" hoặc gửi từ máy khác KHÔNG được tính – số có thể thấp hơn thật, tiến độ không mất (gói đã nằm trong Drive).`}</p>`;
-  for(const v of A){ const c = dem(v.dem);
-    const so = c ? `<div class="hdSo${c.gui >= v.can ? ' du' : ''}">Đã xuất <b>${c.gui}</b> / cần <b>${v.can}</b> ${esc(v.don_vi)}${c.luu ? ` · còn <b>${c.luu}</b> đã lưu chưa xuất` : ''}</div>`
-                 : `<div class="hdSo">Cần <b>${v.can}</b> ${esc(v.don_vi)}${v.dem ? '' : ' · anh tự theo dõi (máy không đếm được loại này)'}</div>`;
+  const chuaGui = SO && !SO.loi ? SO.L.filter(g => !g.xuat).length : 0;
+  h += `<p class="hdNho" id="hdSoNguon">Số "đã đạt" là số ảnh anh đã XÁC NHẬN ĐÚNG trong Huấn luyện trên MÁY NÀY – cùng số với màn Huấn luyện.${!SO ? '' : SO.loi ? '' : ` Gói dạy máy trên máy này: <b>${SO.L.length}</b> gói, <b>${chuaGui}</b> gói chưa gửi lên Drive.`}</p>`;
+  for(const v of A){ const d = v.hl ? hlDat(v.hl) : null;
+    const so = d != null ? `<div class="hdSo${d >= v.can ? ' du' : ''}">Huấn luyện: đã đạt <b>${d}</b> / cần <b>${v.can}</b> ${esc(v.don_vi)}</div>`
+                 : `<div class="hdSo">Cần <b>${v.can}</b> ${esc(v.don_vi)} · anh tự theo dõi (máy không đếm được loại này)</div>`;
     h += `<div class="card hdC hdViec${X[v.id] ? ' daxong' : ''}" data-v="${esc(v.id)}"><div class="hdVT"><span class="hdMa">${esc(v.id)}</span><b>${esc(v.nhom)}</b></div>${so}
       <p>${esc(v.lam)}</p>${v.vi_sao ? `<p class="hdNho"><b>Vì sao:</b> ${esc(v.vi_sao)}</p>` : ''}${v.dau_tien ? `<p class="hdNho"><b>Làm trước:</b> ${esc(v.dau_tien.replace(/^Làm trước:\s*/, ''))}</p>` : ''}${oDanh(v.id)}</div>`; }
   h += `<div class="card hdC"><h3>Cách đếm tay số đúng</h3><ol>${(NV.cach_dem_tay || []).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>`;
@@ -2295,7 +2301,8 @@ el('hdBody').addEventListener('change', ev => { const c = ev.target.closest('inp
   if(c.checked) X[c.dataset.hd] = `${p(d.getDate())}/${p(d.getMonth() + 1)}`; else delete X[c.dataset.hd];
   if(!G.set('hdXong', X) && typeof toast === 'function') toast('Máy không cho lưu (chế độ riêng tư?) – ô đánh dấu sẽ mất khi tải lại.', 5000);
   const y = dlg.scrollTop; ve(); dlg.scrollTop = y; });
-window.__hd = { mo, dong, NV, hinh, ban: 'HD-3011a' };      // hinh: trang Huấn luyện dùng lại hình mẫu đúng/sai
+{ const td = el('tdClose'); if(td && td.parentNode && !el('tdHD')){ const b2 = document.createElement('button'); b2.type = 'button'; b2.id = 'tdHD'; b2.textContent = 'Hướng dẫn'; b2.style.cssText = 'flex:1;padding:13px 4px'; b2.onclick = () => mo('cach'); td.parentNode.insertBefore(b2, td); } }      // LOI-NHE-0412 (L2): màn MỘT ỐNG che nút Hướng dẫn ở đầu trang
+window.__hd = { mo, dong, NV, hinh, ban: 'HD-0412b' };      // hinh: trang Huấn luyện dùng lại hình mẫu đúng/sai
 if(!G.get('hdDaXem', 0)) mo('cach');   // mở lần đầu: tự hiện
 })();
 
@@ -2304,7 +2311,7 @@ if(!G.get('hdDaXem', 0)) mo('cach');   // mở lần đầu: tự hiện
 <!-- HL-BEGIN: huấn luyện (nguồn: huan-luyen/ma/hl.js, hl.css) -->
 <style>
 /* HUẤN LUYỆN – chỉ áp khi trang ở chế độ huấn luyện (html.hlOn) */
-html.hlOn #btnHistory, html.hlOn #btnList, html.hlOn #btnHD, html.hlOn #home { display:none!important }
+html.hlOn #btnHistory, html.hlOn #btnList, html.hlOn #home { display:none!important }      /* DM-0412b N2: nút Hướng dẫn hiện cả trong Huấn luyện */
 html.hlOn #ongLuu, html.hlOn #ongLabel, html.hlOn #ongMoi, html.hlOn #ongMoi2, html.hlOn #dmNut, html.hlOn #dmKD, html.hlOn #dmGcBox { display:none!important }
 #hl { font-size:17px; line-height:1.5 }
 #hl h2 { font-size:22px; margin:2px 0 8px }
@@ -2362,6 +2369,8 @@ html.hlOn.hlKD #ongBlock { display:none!important }
 /* nút, ô nhập ở bước anh kiểm / gói dạy máy / màn một ống: tối thiểu 44 px cho ngón tay */
 html.hlOn #ong button, html.hlOn #ong input, html.hlOn #ong select, html.hlOn #dm button, html.hlOn #tubeDlg button, html.hlOn #tubeDlg input { min-height:44px }
 html.hlOn #ong .dmBtn { min-width:64px }
+/* LOI-NHE-0412: 3 nút của màn Đếm còn 40–42 px → ≥44 px (chỉ cỡ nút, không đổi cách đếm) */
+#inTubeCap, #dmToggle, #dmBtnDiem { min-height:44px }
 </style>
 <script>
 /* ===== HUẤN LUYỆN (phương án B: khung + 3 mục) – gắn thêm vào trang thử thu-ong.html, KHÔNG sửa mã đếm =====
@@ -2369,13 +2378,13 @@ html.hlOn #ong .dmBtn { min-width:64px }
    Quy trình mỗi mục: chọn nhóm (màu / số lệch) → ĐỌC nội dung → XÁC NHẬN → CHỤP → APP TỰ KIỂM ảnh (chưa đạt: lý do + ảnh mẫu + chụp lại)
    → ANH KIỂM, SỬA TẤT CẢ (gáo, ống, chấm, số, màu) + GHI CHÚ LỖI → "XÁC NHẬN ĐÚNG" (= lưu gói dạy máy của chế độ Dạy máy) → đủ ảnh: HOÀN THÀNH.
    Lưu trên máy: localStorage 'hl' (tiến độ, nhóm đã chọn, bước đang làm, ghi chú); ảnh + sửa nằm trong gói dạy máy (IndexedDB, dm.js).
-   Tắt (bộ thử đếm cũ / mở phần Đếm): địa chỉ có ?dem=1, hoặc localStorage hlTat = '1'. */
+   Tắt (bộ thử đếm cũ / mở phần Đếm): địa chỉ có ?dem=1 (khi đã xong 3 mục), hoặc localStorage hlTat = '1' CHỈ trong trình duyệt bộ thử tự động (navigator.webdriver). */
 (function(){
 'use strict';
-const HL_BAN = 'HL-0312a';
+const HL_BAN = 'HL-0412b';
 let tat = false, quaDem = false; try{ const h0 = JSON.parse(localStorage.getItem('hl') || 'null');
   quaDem = /[?&]dem=1(&|$)/.test(location.search) && !!(h0 && h0.xongHet && Array.isArray(h0.anh) && h0.anh.length >= 85);      // ?dem=1 chỉ mở Đếm khi đã xong 3 mục (chưa xong thì vẫn vào Huấn luyện)
-  tat = quaDem || localStorage.getItem('hlTat') === '1'; }catch(e){}
+  tat = quaDem || (localStorage.getItem('hlTat') === '1' && navigator.webdriver === true); }catch(e){}      // hlTat chỉ cho bộ thử tự động (LOI-NHE-0412: trước đây ai đặt hlTat cũng bỏ qua được khóa)
 if(tat){ window.__hl = { tat: true, ban: HL_BAN };
   if(quaDem){ const b = document.createElement('button'); b.type = 'button'; b.id = 'btnHL'; b.textContent = '◀ Huấn luyện'; b.style.minHeight = '44px'; b.onclick = () => { location.href = location.pathname; };
     const hd = document.querySelector('header'); if(hd) hd.insertBefore(b, hd.querySelector('#btnHistory')); }
@@ -2404,6 +2413,7 @@ const mauDM = m => { m = mauGon(m); if(m === 'nâu' || m === 'cafe' || m === 'n�
 const canMau = m => (MAU_HL.find(x => x.k === m) || { can: CAN_KHAC }).can;
 function canNhom(muc, g){ return muc === 'M1' ? canMau(g) : muc === 'M2' ? CAN_DAY : CAN_LECH; }
 const tenNhom = (muc, g) => muc === 'M1' ? 'cọng ' + g : muc === 'M2' ? 'gáo đầy' : 'ống lệch ' + g + ' cọng';
+const tieuDe = (muc, g) => muc === 'M1' ? MUC.M1.ngan + ' · cọng ' + g : muc === 'M2' ? MUC.M2.ngan : MUC.M3.ngan + ' ' + g + ' cọng';      // DM-0412b N4: tiêu đề không lặp chữ (trước: "Gáo đầy · gáo đầy", "Ống lệch · ống lệch 22 cọng")
 
 /* ---------- lưu trên máy ---------- */
 const S0 = () => ({ v: 1, cur: { buoc: 'ds', muc: '', nhom: '' }, chon: { M1: [] }, anh: [], gcChung: '', xongBao: {} });
@@ -2528,7 +2538,7 @@ function veMuc(m){
 function veDoc(){ const m = S.cur.muc, g = S.cur.nhom;
   return `<div class="hlCard hlDoc">${noiDung(m, g)}</div><button type="button" class="hlChinh hlRong" id="hlDaDoc" style="font-size:19px;min-height:56px">XÁC NHẬN: tôi đã đọc – sang chụp ảnh</button><button type="button" class="hlRong" data-ve="muc">◀ Quay lại</button>`; }
 function veChup(){ const m = S.cur.muc, g = S.cur.nhom, d = datCua(m, g), c = canNhom(m, g);
-  return `<div class="hlCard"><h2>Chụp: ${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</h2><p style="margin:0">Đã đạt <b>${d} / cần ${c}</b> ảnh.</p>${thanh(d, c)}
+  return `<div class="hlCard"><h2>Chụp: ${esc(tieuDe(m, g))}</h2><p style="margin:0">Đã đạt <b>${d} / cần ${c}</b> ảnh.</p>${thanh(d, c)}
   <div class="hlGrid">${m === 'M1' ? figMau(g, 'gáo chỉ cọng ' + esc(g) + ', thẳng, đủ sáng') : fig(m === 'M3' ? 'lech' : 'dung', m === 'M3' ? 'thẳng, rõ, anh nhớ ống lệch' : 'thẳng, đủ sáng, gáo trọn khung', true)}<div style="font-size:15px">Thẳng từ trên xuống · gáo gần kín khung · chờ khói tan · giữ yên tay · ảnh <b>gốc</b>.${m === 'M3' ? ` <b>Một ống ${esc(g)} cọng</b>.` : m === 'M2' ? ' <b>Gáo đầy, ống đủ 25</b>.' : ` <b>Chỉ cọng ${esc(g)}</b>.`}</div></div>
   <button type="button" class="hlChinh hlRong" id="hlChupNut" style="font-size:19px;min-height:56px">📷 Chụp ảnh</button><button type="button" class="hlRong" id="hlChonNut">Chọn ảnh GỐC có sẵn</button></div>
   <div class="hlHang"><button type="button" data-ve="doc">Đọc lại nội dung</button><button type="button" data-ve="muc">◀ Về mục</button></div>`; }
@@ -2537,14 +2547,14 @@ const SAMPLE = { mo: ['mo', 'giữ yên tay, chạm lấy nét'], cat: ['cat', '
 function veLoi(){ const m = S.cur.muc, g = S.cur.nhom, L = S.cur.loi || [];
   const loai = Array.from(new Set(L.map(x => x.k))).filter(k => SAMPLE[k]);
   const coGhiDe = L.length && L.every(x => x.ghiDe);
-  return `<div class="hlCard"><h2>ẢNH CHƯA ĐẠT – chụp lại</h2><p class="hlNho" style="margin:0">${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</p>` +
+  return `<div class="hlCard"><h2>ẢNH CHƯA ĐẠT – chụp lại</h2><p class="hlNho" style="margin:0">${esc(tieuDe(m, g))}</p>` +
     L.map((x, i) => `<div class="hlLoi"><b>Lý do${L.length > 1 ? ' ' + (i + 1) : ''}:</b> ${coGhiDe ? x.t : String(x.t).replace(/ ?Nếu (gáo đầy thật|ảnh đúng màu|anh chắc)[^<]*?(nút đỏ ở cuối[^.]*\.|$)/, '')}</div>`).join('') +
     `<h3 style="margin-top:12px">Ảnh mẫu – chụp lại như ảnh ĐÚNG</h3><div class="hlGrid">${m === 'M1' ? figMau(g, `gáo chỉ cọng ${esc(g)}, thẳng, rõ, ảnh gốc`) : fig(m === 'M3' ? 'lech' : 'dung', 'thẳng, đủ sáng, gáo trọn khung, ảnh gốc', true)}${loai.map(k => k === 'mau' ? fig('mau:' + hexMau(S.cur.mauMay || 'cam') + ':0', `máy thấy cọng ${esc(S.cur.mauMay || 'màu khác')}, không phải ${esc(g)}`, false) : fig(SAMPLE[k][0], SAMPLE[k][1], false)).join('')}</div>
     <button type="button" class="hlChinh hlRong" id="hlChupNut" style="font-size:19px;min-height:56px">📷 Chụp lại</button><button type="button" class="hlRong" id="hlChonNut">Chọn ảnh GỐC khác</button>` +
     (coGhiDe ? `<div class="hlCanh" style="margin-top:12px">Nếu anh <b>chắc chắn</b> ảnh đúng (máy nhận sai): <button type="button" class="hlRong hlDo" id="hlGhiDe">Ảnh đúng, máy nhận sai – vẫn dùng (tự ghi chú lý do)</button></div>` : '') +
     `</div><div class="hlHang"><button type="button" data-ve="doc">Đọc lại nội dung</button><button type="button" data-ve="muc">◀ Về mục</button></div>`; }
 function veDat(){ const m = S.cur.muc, g = S.cur.nhom;
-  return `<div class="hlCard"><h2>ẢNH ĐẠT – tới lượt anh kiểm</h2><p class="hlNho" style="margin:0">${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</p>` + KIEM.dat.map(t => `<div class="hlOk">✓ ${t}</div>`).join('') + KIEM.canh.map(t => `<div class="hlCanh">⚠ ${t}</div>`).join('') +
+  return `<div class="hlCard"><h2>ẢNH ĐẠT – tới lượt anh kiểm</h2><p class="hlNho" style="margin:0">${esc(tieuDe(m, g))}</p>` + KIEM.dat.map(t => `<div class="hlOk">✓ ${t}</div>`).join('') + KIEM.canh.map(t => `<div class="hlCanh">⚠ ${t}</div>`).join('') +
     `<button type="button" class="hlChinh hlRong" id="hlSangSua" style="font-size:19px;min-height:56px">Sang bước ANH KIỂM VÀ SỬA</button><button type="button" class="hlRong" id="hlChupNut">Chụp lại ảnh khác</button></div>`; }
 function veXong(){ const m = S.cur.muc, g = S.cur.nhom, xm = xongMuc(m), ke = THU_TU.find(x => x !== m && !xongMuc(x));
   const thieu = nhomMuc(m).filter(x => datCua(m, x) < canNhom(m, x));
@@ -2582,7 +2592,7 @@ sec.addEventListener('click', ev => {
   if(b.dataset.vao){ di('muc', b.dataset.vao, ''); return; }
   if(b.dataset.ve){ const v = b.dataset.ve; if(v === 'ds') di('ds'); else if(v === 'muc') di('muc'); else if(v === 'doc') di('doc'); return; }
   if(b.dataset.nhom){ chonNhom(b.dataset.nhom); return; }
-  if(b.dataset.bomau){ const k = b.dataset.bomau; if(!datCua('M1', k)){ S.chon.M1 = S.chon.M1.filter(x => x !== k); luu(); ve(); toast('Đã bỏ màu ' + k + ' khỏi mục 1.'); } return; }
+  if(b.dataset.bomau){ const k = b.dataset.bomau; if(!datCua('M1', k)){ S.chon.M1 = S.chon.M1.filter(x => x !== k); if(S.cur.muc === 'M1' && S.cur.nhom === k) S.cur.nhom = ''; luu(); ve(); toast('Đã bỏ màu ' + k + ' khỏi mục 1.'); } return; }
   if(b.dataset.bo){ const ma = b.dataset.bo; if(boHoi !== ma){ boHoi = ma; b.textContent = 'Bấm lần nữa để bỏ'; b.classList.add('hlDo'); setTimeout(() => { if(boHoi === ma){ boHoi = ''; ve(); } }, 4000); return; }
     boHoi = ''; S.anh = S.anh.filter(a => a.ma !== ma); luu(); ve(); toast('Đã bỏ ảnh khỏi tiến độ (gói dạy máy vẫn còn trong Gói dạy máy).', 4000); return; }
   switch(b.id){
@@ -2652,7 +2662,8 @@ async function nhanAnh(file){
   if(!file) return;
   if(!session){ await choMoHinh(); busy(false); if(!session){ toast('Mô hình đếm chưa tải được – kiểm tra mạng rồi thử lại.', 6000); return; } }
   KIEM.loi = []; KIEM.canh = []; KIEM.dat = []; KIEM.ghiDe = []; KIEM.mauMay = ''; KIEM.file = file;
-  S.cur.buoc = 'kiem'; S.cur.loi = []; S.cur.ghiDeDa = []; S.cur.goc = false; S.cur.mauMay = ''; luu();
+  S.cur.buoc = 'kiem'; S.cur.loi = []; S.cur.ghiDeDa = []; S.cur.goc = false; S.cur.mauMay = ''; S.cur.kiemT = Date.now(); luu();
+  try{ await DMT.khoGhi('nhap', { k: 'hlKiem', t: S.cur.kiemT, buf: await file.arrayBuffer(), ten: file.name || '', type: file.type || 'image/jpeg' }); }catch(e){}      // DM-0412b N5: tải lại lúc đang kiểm thì mở lại ảnh này
   MODE.m = 'tube'; syncModeUI(); ongSyncHome(); el('inTubeExp').value = ''; el('inTubeCap').value = '25';
   const ex = await docExif(file);
   await ongMo(file);
@@ -2669,6 +2680,7 @@ async function kiemAnh(file, ex){
   else if(!ex || (!ex.make && !ex.heic)) L.push({ k: 'nen', ghiDe: true, ngan: 'không có EXIF máy ảnh', t: `Ảnh đủ cỡ (${W0}×${H0}) nhưng <b>không có thông tin máy ảnh (EXIF)</b> – thường là ảnh đã qua Zalo / WhatsApp / Messenger / chỉnh sửa, hoặc đã bị phóng to. Bấm <b>Chụp lại</b> trong app. Nếu anh chắc đây là ảnh chụp thẳng từ iPhone: bấm nút đỏ ở cuối.` });
   else{ S.cur.goc = true; } if(!L.length && S.cur.goc) D.push(`Ảnh gốc: ${W0}×${H0} điểm ảnh${ex.make ? ` · máy ảnh ${esc(ex.make)} ${esc(ex.model || '')}` : ' · HEIC'}`);
   const B = ongKiem();
+  if(Math.min(W0, H0) > 0 && dai / Math.min(W0, H0) > 2) L.push({ k: 'cat', ghiDe: true, ngan: `ảnh khổ lạ ${W0}×${H0}`, t: `Ảnh khổ lạ ${W0}×${H0} (dài gấp ${(dai / Math.min(W0, H0)).toFixed(1)} lần rộng; ảnh iPhone thường 4:3) – thường là ảnh đã bị cắt, gáo có thể không trọn khung. Chụp lại để cả gáo nằm trong khung. Nếu anh chắc gáo trọn trong ảnh: bấm nút đỏ ở cuối.` });      // LOI-NHE-0412: ảnh 1360×4032 cắt nửa gáo từng lọt mục 1
   for(const t of B) L.push({ k: loaiLoi(t), t: esc(t.replace(/ \(nếu máy khoanh sai vòng gáo[^)]*\)/, '').replace(/, hoặc kéo vòng gáo cho đúng rồi bấm "Khoanh lại ống"/, '')) });
   if(!OG.loiKhoanh){ const sg = sangGao();
     if(sg){ if(sg.tb < 55) L.push({ k: 'toi', t: `Ảnh tối quá (độ sáng trong gáo ${Math.round(sg.tb)}, cần từ 55). Bật thêm đèn hoặc ra chỗ sáng hơn, không rọi thẳng vào nitơ.` });
@@ -2727,7 +2739,7 @@ el('hlGcAnh').addEventListener('blur', () => { const t = el('dmGc'); t.dispatchE
 function veBar(){
   const dang = S.cur.buoc === 'sua' && !!OG.img; bar.classList.toggle('hidden', !dang); xn.classList.toggle('hidden', !dang); if(!dang){ document.documentElement.classList.remove('hlKD'); return; }
   const m = S.cur.muc, g = S.cur.nhom, kq = OG.phase === 'ketqua';
-  bar.innerHTML = `<b class="t">HUẤN LUYỆN · ${esc(MUC[m].ngan)} · ${esc(tenNhom(m, g))}</b> <span class="hint">(đã đạt ${datCua(m, g)} / cần ${canNhom(m, g)})</span>
+  bar.innerHTML = `<b class="t">HUẤN LUYỆN · ${esc(tieuDe(m, g))}</b> <span class="hint">(đã đạt ${datCua(m, g)} / cần ${canNhom(m, g)})</span>
   <div style="margin-top:4px"><b>Anh kiểm và sửa:</b> 1) <b>vòng gáo</b>${kq ? ' (bấm "Sửa vòng ống" → "Vòng gáo")' : ' (nút "Vòng gáo")'} · 2) <b>vòng từng ống</b> (Kéo ống / Thêm / Xóa) · 3) <b>chấm cọng</b>: chạm từng ống đỏ/vàng, chạm chấm để bỏ, chạm chỗ trống để thêm · 4) ô DẠY MÁY: <b>số ống, tổng cọng, màu</b>${m === 'M3' ? ` · 5) <b>chạm ống lệch → nhập ${esc(g)}</b>` : ''} · cuối trang: <b>ghi chú lỗi</b> → <b>XÁC NHẬN ĐÚNG</b>.</div>` +
     (S.cur.canh && S.cur.canh.length ? S.cur.canh.map(t => `<div class="warnbox">⚠ ${t}</div>`).join('') : '') +
     (!kq && !OG.chanSau ? `<div class="warnbox">Máy chưa đếm cọng: sửa vòng xong bấm <b>Đếm cọng từng ống</b>.</div>` : '');
@@ -2767,7 +2779,8 @@ el('hlXNNut').onclick = async () => {
   if(m === 'M3' && !OG.ong.some(o => o.dmN === parseInt(g, 10))) L.push(`Chưa có ống nào anh nhập số thật <b>${esc(g)}</b>. Chạm vào ống lệch → ô <b>"Số THẬT của ống này"</b> → nhập ${esc(g)}.`);
   if(L.length){ hienLoiXN(L); return; }
   const K0 = DMT.cham(kd);
-  if(!kd && K0.lech.length && xnLech !== DMT.ky()){ xnLech = DMT.ky(); hienLoiXN([`Còn <b>${K0.lech.length} ống lệch chưa sửa</b> (#${K0.lech.map(o => o.id).join(', #')}): số chấm khác số anh nhập. Ống lệch chưa sửa sẽ <b>KHÔNG dùng để dạy máy</b>. Chạm từng ống để sửa chấm, hoặc bấm <b>"Chưa sửa được"</b> + ghi chú.`, `Muốn xác nhận luôn ảnh này: bấm <b>XÁC NHẬN ĐÚNG</b> lần nữa.`]); return; }
+  if(!kd && K0.lech.length && xnLech !== DMT.ky()){ xnLech = DMT.ky(); const CS = DMT.canhSo(kd); if(CS.canh.length) DM.nhacKhoa = CS.khoa;      // LOI-NHE-0412: nói luôn 'số chưa tự khớp' ở lời nhắc này, để không phải bấm lần thứ 3
+    hienLoiXN([`Còn <b>${K0.lech.length} ống lệch chưa sửa</b> (#${K0.lech.map(o => o.id).join(', #')}): số chấm khác số anh nhập. Ống lệch chưa sửa sẽ <b>KHÔNG dùng để dạy máy</b>. Chạm từng ống để sửa chấm, hoặc bấm <b>"Chưa sửa được"</b> + ghi chú.`, ...(CS.canh.length ? [`Số chưa tự khớp: <b>${esc(CS.canh.join('; '))}</b> – nên sửa cho khớp.`] : []), `Muốn xác nhận luôn ảnh này: bấm <b>XÁC NHẬN ĐÚNG</b> lần nữa.`]); return; }
   hienLoiXN([]);
   const t0 = Date.now(); DM.nhac = '';
   await DMT.dmLuu(kd);
@@ -2803,15 +2816,24 @@ inCam.onchange = inPick.onchange = e => { const f = (e.target.files || [])[0]; e
 try{ if(window.__hd && !el('hdDlg').classList.contains('hidden')) window.__hd.dong(); }catch(e){}
 window.__hl = { S: () => S, ban: HL_BAN, ve, docExif, xongMuc, datCua, nhomMuc };
 (async () => {
-  if(S.cur.buoc === 'sua' || S.cur.buoc === 'dat' || (S.cur.buoc === 'loi' && (S.cur.loi || []).every(x => x.ghiDe) && (S.cur.loi || []).length)){
+  if(S.cur.buoc === 'sua' || S.cur.buoc === 'dat'){      // (màn 'loi' có "vẫn dùng": xử lý riêng ở dưới)
     let tt = null, anh = null; try{ tt = await DMT.khoLay('nhap', 'tt'); anh = await DMT.khoLay('nhap', 'anh'); }catch(e){}
-    if(tt && anh && S.cur.buoc !== 'loi'){ const b = S.cur.buoc; S.cur.buoc = 'sua'; luu(); await DMT.khoiPhuc(tt, anh);
+    if(tt && anh){ const b = S.cur.buoc; S.cur.buoc = 'sua'; luu(); await DMT.khoiPhuc(tt, anh);
       if(OG.img){ S.cur.buoc = 'sua'; luu(); sec.classList.add('hidden'); show0('ong'); ongCapNhat(); toast('Đã mở lại ảnh đang kiểm dở.', 3500); return; }
       S.cur.buoc = b; }
     S.cur.buoc = S.cur.muc && S.cur.nhom ? 'chup' : 'ds'; luu();
   }
-  if(S.cur.buoc === 'kiem') { S.cur.buoc = S.cur.nhom ? 'chup' : 'ds'; luu(); }
-  if(S.cur.buoc === 'loi' && OG.img == null && (S.cur.loi || []).every(x => x.ghiDe) && (S.cur.loi || []).length){ S.cur.buoc = 'chup'; luu(); }
+  if(S.cur.buoc === 'kiem'){      // DM-0412b N5: tải lại đúng lúc "App đang kiểm ảnh" – mở lại ảnh vừa chọn và kiểm tiếp (trước: về màn Chụp, mất ảnh)
+    let a = null; try{ a = await DMT.khoLay('nhap', 'hlKiem'); }catch(e){}
+    S.cur.buoc = S.cur.nhom ? 'chup' : 'ds'; luu();
+    if(a && a.buf && a.t === S.cur.kiemT && S.cur.muc && S.cur.nhom){ let f; try{ f = new File([a.buf], a.ten || 'anh.jpg', { type: a.type || 'image/jpeg' }); }catch(e){ f = new Blob([a.buf], { type: a.type || 'image/jpeg' }); f.name = a.ten || 'anh.jpg'; }
+      hienHL(); ve(); toast('Đã mở lại ảnh vừa chọn – app kiểm lại.', 3500); nhanAnh(f); return; } }
+  if(S.cur.buoc === 'loi' && OG.img == null && (S.cur.loi || []).every(x => x.ghiDe) && (S.cur.loi || []).length){      // LOI-NHE-0412: tải lại ở màn "vẫn dùng" – mở lại ảnh đã lưu tạm thay vì mất ảnh
+    let tt = null, anh = null; try{ tt = await DMT.khoLay('nhap', 'tt'); anh = await DMT.khoLay('nhap', 'anh'); }catch(e){}
+    if(anh){ try{ if(tt) await DMT.khoiPhuc(tt, anh); else { let f; try{ f = new File([anh.buf], anh.ten || 'anh.jpg', { type: anh.type || 'image/jpeg' }); }catch(e){ f = new Blob([anh.buf], { type: anh.type || 'image/jpeg' }); f.name = anh.ten || 'anh.jpg'; } await ongMo(f); } }catch(e){ console.error(e); } }
+    S.cur.buoc = 'loi';
+    if(OG.img){ KIEM.loi = S.cur.loi; KIEM.giu = true; KIEM.canh = []; KIEM.dat = []; KIEM.mauMay = S.cur.mauMay || ''; luu(); toast('Đã mở lại ảnh vừa kiểm.', 3000); }
+    else { S.cur.buoc = 'chup'; luu(); } }
   hienHL(); ve();
   try{ await DMT.dmDem(); if(S.cur.buoc === 'ds') ve(); }catch(e){}
 })();
