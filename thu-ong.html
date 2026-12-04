@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-0412b</title>
+<title>Đếm Tinh – bản thử đếm theo ống · VL4 · DM-0412c</title>
 <meta name="description" content="Đếm cọng tinh trong cốc bằng camera, chạy ngay trên điện thoại">
 <meta name="theme-color" content="#16502e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -96,7 +96,7 @@ header button{white-space:nowrap;flex:none;padding:7px 9px;min-height:44px}
 </head>
 <body>
 <header>
-  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-0412b</small></h1>
+  <h1>Đếm Tinh <small style="font-size:11px;font-weight:400;opacity:.85;white-space:nowrap">thử ống · VL4 · DM-0412c</small></h1>
   <button id="btnList" type="button" class="hidden">Danh sách</button>
   <button id="btnHistory" type="button">Lịch sử</button>
 </header>
@@ -1520,7 +1520,7 @@ function tubeVe(){
 tcv.addEventListener('click', ev => {
   const o = TD.o; if(!o) return; const r = tcv.getBoundingClientRect(), k = (2 * TD.half) / r.width;
   const p = { x: o.x - TD.half + (ev.clientX - r.left) * k, y: o.y - TD.half + (ev.clientY - r.top) * k };
-  let best = null, bd = OG.head * 0.5; for(const d of o.dots){ const dd = Math.hypot(d.x - p.x, d.y - p.y); if(dd < bd){ bd = dd; best = d; } }
+  let best = null, bd = OG.head * 0.3; for(const d of o.dots){ const dd = Math.hypot(d.x - p.x, d.y - p.y); if(dd < bd){ bd = dd; best = d; } }   // 0,3 (trước 0,5): hai cọng kề nhau cách ≥0,64 cỡ đầu (golden 52 ảnh) -> chạm chỗ cọng sót sát chấm là THÊM, không bỏ nhầm chấm bên (lỗi 0412c-1)
   if(best){
     if(best.removed) best.removed = false;                                   // chạm lại chấm đã bỏ: lấy lại
     else if(best.manual) o.dots.splice(o.dots.indexOf(best), 1);             // chấm tự thêm: xóa hẳn
@@ -1595,7 +1595,7 @@ loadModel();
    Định dạng gói: day-may\DINH-DANG-GOI.md (bản 2 – có ghi chú từng ống, ghi chú ảnh, ống "chưa sửa được"). Không gửi dữ liệu đi đâu ngoài file người dùng tự xuất. */
 (function(){
 'use strict';
-const DM_BAN = 'DM-0412b';
+const DM_BAN = 'DM-0412c';
 const NUT = () => window.__hlOn ? 'XÁC NHẬN ĐÚNG' : 'Lưu';                                  // trang Huấn luyện (huan-luyen/ma/hl.js) dùng nút XÁC NHẬN ĐÚNG thay nút Lưu gói
 const NUT_KD = () => window.__hlOn ? 'XÁC NHẬN ĐÚNG (cuối trang)' : 'Lưu gói: MÁY KHÔNG ĐẾM ĐƯỢC';
 const MAUS = ['trắng', 'vàng', 'cam', 'đỏ', 'xanh lá', 'xanh dương', 'nâu cafe', 'khác'];
